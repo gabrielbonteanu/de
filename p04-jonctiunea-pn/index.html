@@ -1,0 +1,815 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dioda semiconductoare: joncțiunea p-n polarizată</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+  --font:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  color-scheme:light;
+  --page:#eceff3;--panel:#ffffff;--panel-2:#f4f6f8;--ink:#1a2130;--ink-2:#3a4354;--muted:#5b6577;--rule:#d7dce3;--rule-2:#bcc4cf;--focus:#3451c6;
+  --fw:#1f8b51;--fw-tint:#e0f2e7;--fw-ink:#146a3c;--rv:#cc3a31;--rv-tint:#fbe4e2;--rv-ink:#9f261f;--eq:#5b6577;--eq-tint:#eef1f5;--eq-ink:#3a4354;
+  --plot-bg:#ffffff;--axis:#283041;--dc:#2f5bd3;
+  --p-bg:#f6ebe7;--n-bg:#e2e9f3;--scr:#fffdf6;--hole:#c0473d;--el:#1a49b0;--ion-a:#8b2f28;--ion-d:#1f3f8a;--rho-a:#f3d2cd;--rho-d:#d3def3;
+  --cu:#b86a30;--cu-2:#dc9157;--cu-edge:#7a4519;--wire:#212938;--hatch:#5b6577;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  color-scheme:dark;
+  --page:#11141a;--panel:#181c24;--panel-2:#1f242d;--ink:#e6e9ef;--ink-2:#c3c9d4;--muted:#98a2b3;--rule:#2b313c;--rule-2:#3d4553;--focus:#8ea2ff;
+  --fw:#3cc47c;--fw-tint:#18301f;--fw-ink:#86e3b0;--rv:#ff6a5f;--rv-tint:#3b2020;--rv-ink:#ffa39c;--eq:#98a2b3;--eq-tint:#232833;--eq-ink:#c3c9d4;
+  --plot-bg:#141820;--axis:#c3cad6;--dc:#7d9bff;
+  --p-bg:#2b2224;--n-bg:#1d2735;--scr:#2c2d31;--hole:#ff8a7d;--el:#8fb8ff;--ion-a:#ffa59b;--ion-d:#a9c4ff;--rho-a:#4a2a28;--rho-d:#24324d;
+  --cu:#b87333;--cu-2:#d08a4c;--cu-edge:#6e3f17;--wire:#c8cfda;--hatch:#98a2b3;
+}}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --page:#11141a;--panel:#181c24;--panel-2:#1f242d;--ink:#e6e9ef;--ink-2:#c3c9d4;--muted:#98a2b3;--rule:#2b313c;--rule-2:#3d4553;--focus:#8ea2ff;
+  --fw:#3cc47c;--fw-tint:#18301f;--fw-ink:#86e3b0;--rv:#ff6a5f;--rv-tint:#3b2020;--rv-ink:#ffa39c;--eq:#98a2b3;--eq-tint:#232833;--eq-ink:#c3c9d4;
+  --plot-bg:#141820;--axis:#c3cad6;--dc:#7d9bff;
+  --p-bg:#2b2224;--n-bg:#1d2735;--scr:#2c2d31;--hole:#ff8a7d;--el:#8fb8ff;--ion-a:#ffa59b;--ion-d:#a9c4ff;--rho-a:#4a2a28;--rho-d:#24324d;
+  --cu:#b87333;--cu-2:#d08a4c;--cu-edge:#6e3f17;--wire:#c8cfda;--hatch:#98a2b3;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--page);color:var(--ink);font:400 15px/1.45 var(--font);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+sub,sup{font-size:.72em;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.26em}sup{top:-.45em}
+.app{max-width:1720px;margin:0 auto;padding:14px clamp(10px,1.6vw,22px) 20px}
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 28px;margin-bottom:12px}
+h1{margin:0;font-size:clamp(22px,2.1vw,30px);line-height:1.12;font-weight:600;letter-spacing:-.012em}
+.lede{margin:5px 0 0;color:var(--muted);max-width:80ch}
+.params{margin:0;padding:6px 12px;border:1px solid var(--rule-2);border-radius:8px;background:var(--panel);font-weight:500;color:var(--ink-2);white-space:nowrap}
+.grid{display:grid;gap:14px;grid-template-columns:minmax(0,1fr) minmax(340px,420px);align-items:start}
+@media (min-width:1061px){.side{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow-y:auto}}
+.pane{background:var(--panel);border:1px solid var(--rule);border-radius:10px;min-width:0}
+.bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;padding:10px 14px 6px}
+h2{margin:0;font-size:16px;font-weight:600;line-height:1.3}
+h3{margin:0 0 7px;font-size:14px;font-weight:600;color:var(--ink-2)}
+.anim,.tools{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.tools{padding:8px 14px 12px}
+.cv{position:relative}.cv canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.stagecv{aspect-ratio:1.62/1;margin:0 6px}
+.ivcv{aspect-ratio:1.75/1}
+.btn{appearance:none;font:inherit;font-size:13.5px;font-weight:500;line-height:1.2;color:var(--ink);background:var(--panel);border:1px solid var(--rule-2);border-radius:6px;padding:6px 11px;cursor:pointer;white-space:nowrap}
+.btn:hover{background:var(--panel-2)}
+.btn[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--panel)}
+.seg{display:inline-flex}.seg .btn{border-radius:0;margin-left:-1px}.seg .btn:first-child{border-radius:6px 0 0 6px;margin-left:0}.seg .btn:last-child{border-radius:0 6px 6px 0}
+:focus-visible{outline:2.5px solid var(--focus);outline-offset:2px}
+.side{display:flex;flex-direction:column}
+.side>*{padding:10px 16px;border-top:1px solid var(--rule)}
+.side>:first-child{border-top:0}
+[data-st="fw"]{--st:var(--fw);--st-tint:var(--fw-tint);--st-ink:var(--fw-ink)}
+[data-st="rv"]{--st:var(--rv);--st-tint:var(--rv-tint);--st-ink:var(--rv-ink)}
+[data-st="eq"]{--st:var(--eq);--st-tint:var(--eq-tint);--st-ink:var(--eq-ink)}
+.status{display:flex;align-items:center;gap:10px;padding:11px 16px!important;font-weight:600;font-size:15.5px;line-height:1.3;color:var(--st-ink);background:var(--st-tint);border-radius:10px 10px 0 0}
+.status i{flex:none;width:14px;height:14px;border-radius:50%;background:var(--st)}
+.src-head{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.src-name{display:flex;flex-direction:column;margin-right:auto;line-height:1.2}
+.src-name b{font-size:17px;font-weight:600}.src-name span{font-size:12.5px;color:var(--muted)}
+.src-ctl{display:flex;align-items:center;gap:8px;margin-left:auto}
+.src-val{font-size:24px;font-weight:600;min-width:4.6em;text-align:right;letter-spacing:-.01em}
+.src-val small{font-size:14px;font-weight:500;color:var(--muted);margin-left:4px}
+.src-val.sm{font-size:18px;min-width:6.4em}
+.step{width:32px;height:32px;padding:0;font-size:19px;display:inline-grid;place-items:center}
+.src+.src{margin-top:6px}
+.slider{position:relative;padding:24px 0 20px}
+.flags{position:absolute;left:0;right:0;top:0;height:22px;pointer-events:none}
+.flag{position:absolute;top:0;transform:translateX(-50%);font-size:12px;font-weight:600;white-space:nowrap}
+.flag::after{content:"";position:absolute;left:50%;top:17px;width:2px;height:8px;margin-left:-1px;background:currentColor}
+.ticks{position:absolute;left:0;right:0;bottom:0;height:16px;font-size:11.5px;color:var(--muted)}
+.ticks span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+input[type=range]{-webkit-appearance:none;appearance:none;display:block;width:100%;height:12px;border-radius:6px;background:var(--track,var(--rule-2));margin:0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:12px;background:transparent;border-radius:6px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;box-sizing:border-box;width:22px;height:22px;margin-top:-5px;border-radius:50%;background:var(--panel);border:3px solid var(--ink)}
+input[type=range]::-moz-range-track{height:12px;background:transparent;border:0}
+input[type=range]::-moz-range-thumb{box-sizing:border-box;width:22px;height:22px;border-radius:50%;background:var(--panel);border:3px solid var(--ink)}
+.keys{display:flex;flex-wrap:wrap;gap:2px 22px}
+.num{display:flex;align-items:baseline;gap:6px}
+.num .k{font-size:15px;font-weight:600;color:var(--ink-2)}.num .v{font-size:26px;font-weight:600;letter-spacing:-.01em}.num .u{font-size:14px;color:var(--muted)}
+.num.main .v{color:var(--st-ink)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips .btn{border-radius:999px;padding:5px 12px}
+.calc{display:grid;gap:7px;font-size:14px}
+.calc .g b{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:1px}
+.calc .f{color:var(--ink)}
+.note{margin:8px 0 0;font-size:14px;color:var(--ink-2)}
+.foot{margin-top:12px;color:var(--muted);font-size:13px;display:grid;gap:4px;max-width:125ch}
+.foot p{margin:0}
+kbd{font:inherit;font-size:12px;border:1px solid var(--rule-2);border-bottom-width:2px;border-radius:4px;padding:0 5px;background:var(--panel)}
+@media (max-width:1060px){.grid{grid-template-columns:minmax(0,1fr)}.stagecv{aspect-ratio:1.15/1}}
+@media (max-width:560px){.stagecv{aspect-ratio:.78/1;margin:0}.params{white-space:normal}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div>
+      <h1>Dioda semiconductoare: joncțiunea p-n</h1>
+      <p class="lede">Prelegerea 11, secțiunea 11.4 (și Prelegerea 4): joncțiune abruptă ideală, în aproximația golirii complete. Tensiunea aplicată modifică bariera, lățimea RSS și distribuțiile minoritarilor.</p>
+    </div>
+    <p class="params">Si, T = 300 K: V<sub>T</sub> = 25.9 mV, n<sub>i</sub> = 1.5·10<sup>10</sup> cm<sup>−3</sup></p>
+  </header>
+  <main class="grid">
+    <section class="pane" aria-label="Joncțiunea p-n și mărimile fizice">
+      <div class="bar">
+        <h2>Joncțiunea p-n și mărimile fizice de-a lungul ei</h2>
+        <div class="anim">
+          <button class="btn" id="bPlay">Pauză</button>
+          <div class="seg" role="group" aria-label="Viteza animației">
+            <button class="btn" data-speed="0.5" aria-pressed="false">0.5×</button><button class="btn" data-speed="1" aria-pressed="true">1×</button><button class="btn" data-speed="2" aria-pressed="false">2×</button>
+          </div>
+        </div>
+      </div>
+      <div class="cv stagecv"><canvas id="cv" role="img" aria-label="Joncțiunea p-n cu ionii ficși, purtătorii mobili și, dedesubt, distribuțiile purtătorilor minoritari, densitatea de sarcină, câmpul electric și potențialul"></canvas></div>
+      <div class="tools">
+        <button class="btn" id="bCar" aria-pressed="true">Purtători mobili</button>
+        <button class="btn" id="bRef" aria-pressed="true">Referința la echilibru (V<sub>D</sub> = 0)</button>
+        <button class="btn" id="bLog" aria-pressed="false">Scară logaritmică, toți purtătorii</button>
+      </div>
+    </section>
+    <aside class="pane side" aria-label="Comenzi și rezultate">
+      <div class="status" id="status" data-st="eq"><i></i><span id="statusTxt"></span></div>
+      <div id="srcVD"></div>
+      <div class="keys" id="keys" data-st="eq">
+        <div class="num"><span class="k">V<sub>0</sub> − V<sub>D</sub></span><span class="v" id="kVb">–</span><span class="u">V</span></div>
+        <div class="num"><span class="k">W</span><span class="v" id="kW">–</span><span class="u">µm</span></div>
+        <div class="num main"><span class="k">I<sub>D</sub></span><span class="v" id="kI">–</span><span class="u" id="kIu"></span></div>
+      </div>
+      <div><h3>Scenarii</h3><div class="chips" id="chipsV"></div></div>
+      <div><h3>Mărimi și relații din curs</h3><div class="calc" id="calc"></div><p class="note" id="note"></p></div>
+      <div><h3>Caracteristica statică I<sub>D</sub> = f(V<sub>D</sub>)</h3><div class="cv ivcv"><canvas id="cvIV" role="img" aria-label="Caracteristica curent–tensiune a diodei și punctul de funcționare"></canvas></div></div>
+      <div><h3>Dopare</h3><div id="srcDop"></div><div class="chips" id="chipsN"></div></div>
+    </aside>
+  </main>
+  <footer class="foot">
+    <p>Taste: <kbd>←</kbd> <kbd>→</kbd> modifică V<sub>D</sub>, <kbd>Spațiu</kbd> oprește sau pornește animația.</p>
+    <p>Axa x a figurilor este schematică, ca în curs. Lățimea RSS este desenată la scară (raportată la cea de la −10 V), dar lungimile de difuzie sunt mult mai mari în realitate (L ≫ W): aici L<sub>n</sub> = 59 µm și L<sub>p</sub> = 35 µm, din D<sub>n</sub> = 35 cm<sup>2</sup>/s, D<sub>p</sub> = 12 cm<sup>2</sup>/s și τ<sub>n</sub> = τ<sub>p</sub> = 1 µs. Aria joncțiunii este A = 10<sup>−4</sup> cm<sup>2</sup>. V<sub>D</sub> maxim este ales astfel încât minoritarii injectați să rămână sub 5 % din majoritari (nivel mic de injecție) și sub V<sub>0</sub>. Străpungerea nu este modelată.</p>
+    <p><a href="../" style="color:inherit">Dispozitive electronice: toate materialele interactive</a></p>
+  </footer>
+</div>
+<script>
+(function () {
+'use strict';
+/* ---------- constante (Si, 300 K) și relațiile din curs ---------- */
+const q = 1.602e-19, EPS = 11.7 * 8.854e-14, VT = 0.025852, NI = 1.5e10, AREA = 1e-4;  // C, F/cm, V, cm⁻³, cm²
+const DN = 35, DP = 12, TAUN = 1e-6, TAUP = 1e-6, LN = Math.sqrt(DN * TAUN), LP = Math.sqrt(DP * TAUP);
+const VMIN = -10;
+const v0Of = (NA, ND) => VT * Math.log(NA * ND / (NI * NI));
+function vmaxOf(NA, ND) {
+  const low = VT * Math.log(0.05 * Math.pow(Math.min(NA, ND), 2) / (NI * NI));
+  return Math.floor(Math.min(v0Of(NA, ND) - 0.1, low) / 0.005) * 0.005;
+}
+function junction(NA, ND, VD) {
+  const V0 = v0Of(NA, ND), Vb = V0 - VD, k = 2 * EPS / q * (NA + ND) / (NA * ND);
+  const W = Math.sqrt(k * Vb), W0 = Math.sqrt(k * V0);
+  const xp = W * ND / (NA + ND), xn = W * NA / (NA + ND);
+  const np0 = NI * NI / NA, pn0 = NI * NI / ND, f = Math.exp(VD / VT);
+  const IpS = AREA * q * DP * pn0 / LP, InS = AREA * q * DN * np0 / LN, IS = IpS + InS;
+  const tauT = (TAUP * IpS + TAUN * InS) / IS;
+  return {
+    NA, ND, VD, V0, Vb, W, W0, xp, xn, Emax: q * NA * xp / EPS, Emax0: q * NA * W0 * ND / (NA + ND) / EPS,
+    np0, pn0, f, npE: np0 * f, pnE: pn0 * f, IS, ID: IS * (f - 1), hole: IpS / IS, Cb: EPS * AREA / W, Cb0: EPS * AREA / W0,
+    Cd: VD > 0 ? tauT * IS * f / VT : 0, tauT,
+    Qp: AREA * q * pn0 * (f - 1) * LP, Qn: AREA * q * np0 * (f - 1) * LN,
+  };
+}
+
+/* ---------- utilitare ---------- */
+const $ = s => document.querySelector(s);
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const snap = (v, st) => Math.round(v / st) * st;
+const ease = k => k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+function fmt(v, d = 2) { if (!isFinite(v)) return '–'; return (Math.abs(v) < 0.5 * Math.pow(10, -d) ? 0 : v).toFixed(d).replace('-', '\u2212'); }
+const sig3 = v => { const a = Math.abs(v); return fmt(v, a >= 100 ? 0 : a >= 10 ? 1 : 2); };
+function sci(v, d) {
+  if (!(v > 0) || !isFinite(v)) return null;
+  let e = Math.floor(Math.log10(v)), m = v / Math.pow(10, e);
+  if (+m.toFixed(d - 1) >= 10) { m /= 10; e += 1; }
+  return { m: m.toFixed(d - 1), e: String(e).replace('-', '\u2212') };
+}
+const sciH = (v, d = 2) => { const s = sci(v, d); return !s ? '0' : s.e === '0' ? s.m : `${s.m}·10<sup>${s.e}</sup>`; };
+const sciC = (v, d = 2) => { const s = sci(v, d); return !s ? '0' : s.e === '0' ? s.m : `${s.m}·10^{${s.e}}`; };
+function unitFmt(x, list) {
+  const a = Math.abs(x);
+  if (a < 1e-21) return ['0', list[0][1].replace(/^[µnpfazm]/, '')];
+  for (const [s, u] of list) if (a >= s * 0.9995) return [sig3(x / s), u];
+  const [s, u] = list[list.length - 1];
+  return [sig3(x / s), u];
+}
+const fmtI = I => unitFmt(I, [[1, 'A'], [1e-3, 'mA'], [1e-6, 'µA'], [1e-9, 'nA'], [1e-12, 'pA'], [1e-15, 'fA'], [1e-18, 'aA']]);
+const fmtC = C => unitFmt(C, [[1e-6, 'µF'], [1e-9, 'nF'], [1e-12, 'pF'], [1e-15, 'fF']]);
+const fmtQ = Q => unitFmt(Q, [[1e-6, 'µC'], [1e-9, 'nC'], [1e-12, 'pC'], [1e-15, 'fC'], [1e-18, 'aC'], [1e-21, 'zC']]);
+const Hm = s => s.replace(/_\{([^}]*)\}/g, '<sub>$1</sub>').replace(/\^\{([^}]*)\}/g, '<sup>$1</sup>');
+const fmtV = v => fmt(v, Math.abs(v) < 1 ? 3 : 2);
+
+/* ---------- stare ---------- */
+const reduceMotion = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+const S = { vd: 0, lna: 16, lnd: 16, playing: !reduceMotion, speed: 1, car: true, ref: true, log: false };
+const disp = { vd: 0, lna: 16, lnd: 16 };
+let tween = null;
+const NAof = () => Math.pow(10, S.lna), NDof = () => Math.pow(10, S.lnd);
+const vmaxNow = () => vmaxOf(NAof(), NDof());
+function derive() {
+  const NA = Math.pow(10, disp.lna), ND = Math.pow(10, disp.lnd);
+  const J = junction(NA, ND, disp.vd);
+  J.eq = junction(NA, ND, 0);
+  J.lim = junction(NA, ND, VMIN);
+  J.vmax = vmaxOf(NA, ND);
+  return J;
+}
+
+/* ---------- comenzi ---------- */
+const posCalc = (v, min, max) => `calc(11px + (100% - 22px) * ${((clamp(v, min, max) - min) / (max - min)).toFixed(4)})`;
+const vdFromPos = (p, vmax) => p <= 500 ? VMIN * (500 - p) / 500 : vmax * (p - 500) / 500;
+const posFromVd = (v, vmax) => v <= 0 ? 500 - 500 * v / VMIN : 500 + 500 * Math.min(v, vmax) / vmax;
+const UI = {};
+function srcHTML(id, name, hint, small) {
+  return `<div class="src" id="${id}"><div class="src-head"><label class="src-name" for="s_${id}"><b>${Hm(name)}</b><span>${hint}</span></label>` +
+    `<span class="src-ctl"><button class="btn step" data-d="-1" aria-label="Scade">−</button><output class="src-val${small ? ' sm' : ''}"></output>` +
+    `<button class="btn step" data-d="1" aria-label="Crește">+</button></span></div>` +
+    `<div class="slider"><div class="flags"></div><input type="range" id="s_${id}"><div class="ticks"></div></div></div>`;
+}
+function grab(id) { const el = $('#' + id); return { el, inp: el.querySelector('input'), out: el.querySelector('output'), flags: el.querySelector('.flags'), ticks: el.querySelector('.ticks'), last: '', key: '' }; }
+function buildControls() {
+  $('#srcVD').innerHTML = srcHTML('vd', 'V_{D}', 'tensiunea aplicată, cu referința anod–catod', false);
+  $('#srcDop').innerHTML = srcHTML('na', 'N_{A}', 'acceptori, în regiunea p', true) + srcHTML('nd', 'N_{D}', 'donori, în regiunea n', true);
+  UI.vd = grab('vd'); UI.na = grab('na'); UI.nd = grab('nd');
+  Object.assign(UI.vd.inp, { min: 0, max: 1000, step: 1 });
+  for (const k of ['na', 'nd']) Object.assign(UI[k].inp, { min: 15, max: 18, step: 0.05 });
+  const tk = (v, l) => `<span style="left:${posCalc(v, 15, 18)}">${l}</span>`;
+  for (const k of ['na', 'nd']) UI[k].ticks.innerHTML = tk(15, '10<sup>15</sup>') + tk(16, '10<sup>16</sup>') + tk(17, '10<sup>17</sup>') + tk(18, '10<sup>18</sup> cm<sup>−3</sup>');
+  UI.vd.inp.addEventListener('input', () => { tween = null; setVD(vdFromPos(+UI.vd.inp.value, vmaxNow()), false); });
+  UI.vd.el.querySelectorAll('.step').forEach(b => b.addEventListener('click', () => nudgeVD(+b.dataset.d)));
+  for (const k of ['na', 'nd']) {
+    const key = k === 'na' ? 'lna' : 'lnd';
+    UI[k].inp.addEventListener('input', () => { tween = null; S[key] = +UI[k].inp.value; clampVD(); syncAll(); });
+    UI[k].el.querySelectorAll('.step').forEach(b => b.addEventListener('click', () => {
+      tween = null; S[key] = clamp(+snap(S[key] + 0.1 * b.dataset.d, 0.05).toFixed(2), 15, 18); clampVD(); syncAll();
+    }));
+  }
+}
+function setVD(v, fromCode) {
+  v = clamp(v, VMIN, vmaxNow());
+  S.vd = v > 0 ? +snap(v, 0.005).toFixed(3) : +snap(v, 0.05).toFixed(2);
+  syncAll(fromCode === false);
+}
+function nudgeVD(dir) {
+  tween = null;
+  const fw = S.vd > 0 || (S.vd === 0 && dir > 0);
+  let v = S.vd + dir * (fw ? 0.01 : 0.5);
+  if (S.vd > 0 && v < 0) v = 0;
+  if (S.vd < 0 && v > 0) v = 0;
+  setVD(v);
+}
+function clampVD() { const m = vmaxNow(); if (S.vd > m) S.vd = m; }
+function syncAll(skipVDinput) {
+  const vmax = vmaxNow();
+  if (!skipVDinput) UI.vd.inp.value = posFromVd(S.vd, vmax);
+  UI.na.inp.value = S.lna; UI.nd.inp.value = S.lnd;
+  const tv = fmtV(S.vd);
+  if (UI.vd.last !== tv) { UI.vd.out.innerHTML = `${tv}<small>V</small>`; UI.vd.last = tv; }
+  for (const [k, key] of [['na', 'lna'], ['nd', 'lnd']]) {
+    const t = sciH(Math.pow(10, S[key]), 2);
+    if (UI[k].last !== t) { UI[k].out.innerHTML = `${t}<small>cm<sup>−3</sup></small>`; UI[k].last = t; }
+  }
+  const tkey = vmax.toFixed(3);
+  if (UI.vd.key !== tkey) {
+    UI.vd.key = tkey;
+    const P = v => posCalc(posFromVd(v, vmax), 0, 1000);
+    UI.vd.ticks.innerHTML = [[-10, '−10'], [-5, '−5'], [0, '0'], [vmax / 2, fmt(vmax / 2)], [vmax, fmt(vmax) + ' V']].map(([v, l]) => `<span style="left:${P(v)}">${l}</span>`).join('');
+    UI.vd.flags.innerHTML = `<span class="flag" style="left:${posCalc(250, 0, 1000)};color:var(--rv-ink)">polarizare inversă</span>` +
+      `<span class="flag" style="left:${posCalc(750, 0, 1000)};color:var(--fw-ink)">polarizare directă</span>`;
+    UI.vd.inp.style.setProperty('--track', `linear-gradient(90deg,var(--rv) 0 ${posCalc(500, 0, 1000)},var(--fw) ${posCalc(500, 0, 1000)} 100%)`);
+  }
+}
+const PREV = [
+  { l: 'Echilibru, V_{D} = 0', v: () => 0 }, { l: 'Directă, 0.3 V', v: () => 0.3 }, { l: 'Directă, 0.5 V', v: () => 0.5 },
+  { l: 'Directă, maxim', v: () => vmaxNow() }, { l: 'Inversă, −1 V', v: () => -1 }, { l: 'Inversă, −10 V', v: () => -10 },
+];
+const PREN = [
+  { l: 'Simetrică, N_{A} = N_{D} = 10^{16}', a: 16, d: 16 }, { l: 'N_{A} = 10·N_{D}', a: 17, d: 16 },
+  { l: 'p^{+}n, N_{A} = 10^{18}, N_{D} = 10^{16}', a: 18, d: 16 }, { l: 'pn^{+}, N_{A} = 10^{16}, N_{D} = 10^{18}', a: 16, d: 18 },
+];
+function tweenTo(to, dur = 700) { tween = { from: { vd: S.vd, lna: S.lna, lnd: S.lnd }, to, t0: performance.now(), dur }; }
+function advanceTween(now) {
+  if (!tween) return;
+  const k = clamp((now - tween.t0) / tween.dur, 0, 1), e = ease(k);
+  for (const key in tween.to) S[key] = tween.from[key] + (tween.to[key] - tween.from[key]) * e;
+  if (S.vd > vmaxNow()) S.vd = vmaxNow();
+  if (k >= 1) tween = null;
+  syncAll();
+}
+function setPressed(b, on) { b.setAttribute('aria-pressed', on ? 'true' : 'false'); }
+function setPlaying(on) { S.playing = on; $('#bPlay').textContent = on ? 'Pauză' : 'Pornește'; }
+function wire() {
+  buildControls();
+  const cv = $('#chipsV'), cn = $('#chipsN');
+  for (const p of PREV) { const b = document.createElement('button'); b.className = 'btn'; b.innerHTML = Hm(p.l); b.addEventListener('click', () => tweenTo({ vd: Math.min(p.v(), vmaxNow()) })); cv.appendChild(b); }
+  for (const p of PREN) {
+    const b = document.createElement('button'); b.className = 'btn'; b.innerHTML = Hm(p.l);
+    b.addEventListener('click', () => { const vm = vmaxOf(Math.pow(10, p.a), Math.pow(10, p.d)); tweenTo({ lna: p.a, lnd: p.d, vd: Math.min(S.vd, vm) }); });
+    cn.appendChild(b);
+  }
+  $('#bPlay').addEventListener('click', () => setPlaying(!S.playing));
+  document.querySelectorAll('[data-speed]').forEach(b => b.addEventListener('click', () => { S.speed = +b.dataset.speed; document.querySelectorAll('[data-speed]').forEach(o => setPressed(o, o === b)); }));
+  const tog = (id, key) => $(id).addEventListener('click', e => { S[key] = !S[key]; setPressed(e.currentTarget, S[key]); });
+  tog('#bCar', 'car'); tog('#bRef', 'ref'); tog('#bLog', 'log');
+  document.addEventListener('keydown', e => {
+    if (e.target.closest('input,textarea,select')) return;
+    if (e.target.closest('button') && (e.key === ' ' || e.key === 'Enter')) return;
+    if (e.key === 'ArrowRight') nudgeVD(1);
+    else if (e.key === 'ArrowLeft') nudgeVD(-1);
+    else if (e.key === ' ') setPlaying(!S.playing);
+    else return;
+    e.preventDefault();
+  });
+  setPlaying(S.playing); syncAll();
+}
+
+/* ---------- rezultatele din dreapta ---------- */
+let readKey = '';
+function stOf(J) { return Math.abs(J.VD) < 0.0025 ? 'eq' : J.VD > 0 ? 'fw' : 'rv'; }
+function updateReadout(J) {
+  const settled = !tween && ['vd', 'lna', 'lnd'].every(k => disp[k] === S[k]);
+  const key = [settled, J.VD.toFixed(4), disp.lna.toFixed(3), disp.lnd.toFixed(3)].join('|');
+  if (key === readKey) return;
+  readKey = key;
+  const st = stOf(J), um = x => sig3(x * 1e4);
+  $('#status').dataset.st = st; $('#keys').dataset.st = st;
+  $('#statusTxt').innerHTML = Hm(st === 'eq' ? 'Echilibru termic: V_{D} = 0, curentul net este nul'
+    : st === 'fw' ? 'Polarizare directă: injecție de purtători minoritari' : 'Polarizare inversă: extracție de purtători minoritari');
+  $('#kVb').textContent = fmt(J.Vb, 3); $('#kW').textContent = um(J.W);
+  const [iv, iu] = fmtI(J.ID); $('#kI').textContent = iv; $('#kIu').textContent = iu;
+  const g = (t, lines) => `<div class="g"><b>${t}</b>${lines.map(l => `<div class="f">${Hm(l)}</div>`).join('')}</div>`;
+  const [isv, isu] = fmtI(J.IS), [cbv, cbu] = fmtC(J.Cb), [cdv, cdu] = fmtC(J.Cd);
+  let h = g('Bariera de potențial', [`V_{0} = V_{T} ln(N_{A}N_{D}/n_{i}^{2}) = ${fmt(J.V0, 3)} V`, `V = V_{0} − V_{D} = ${fmt(J.V0, 3)} − (${fmtV(J.VD)}) = <b>${fmt(J.Vb, 3)} V</b>`]);
+  h += g('Regiunea de sarcină spațială (RSS)', [
+    `W = W_{0}√(1 − V_{D}/V_{0}) = ${um(J.W0)}·√(1 − ${fmtV(J.VD)}/${fmt(J.V0, 3)}) = <b>${um(J.W)} µm</b>`,
+    `x_{p} = W·N_{D}/(N_{A} + N_{D}) = ${um(J.xp)} µm; x_{n} = W·N_{A}/(N_{A} + N_{D}) = ${um(J.xn)} µm`,
+    `|E(0)| = qN_{A}x_{p}/ε = qN_{D}x_{n}/ε = ${sig3(J.Emax / 1e3)} kV/cm`]);
+  const ef = sciH(J.f, 2);
+  h += g('Purtători minoritari la marginile RSS', [
+    `n_{p0} = n_{i}^{2}/N_{A} = ${sciH(J.np0)} cm^{−3}; p_{n0} = n_{i}^{2}/N_{D} = ${sciH(J.pn0)} cm^{−3}`,
+    `e^{V_{D}/V_{T}} = p_{n}(x_{n})/p_{n0} = n_{p}(−x_{p})/n_{p0} = ${ef}`,
+    `n_{p}(−x_{p}) = n_{p0}e^{V_{D}/V_{T}} = <b>${sciH(J.npE)} cm^{−3}</b>`,
+    `p_{n}(x_{n}) = p_{n0}e^{V_{D}/V_{T}} = <b>${sciH(J.pnE)} cm^{−3}</b>`,
+    J.VD > 0.0025 ? `sarcina stocată (aria hașurată): Q_{n} = ${fmtQ(J.Qn).join(' ')}, Q_{p} = ${fmtQ(J.Qp).join(' ')}; Q = τ_{T}I_{D} = ${fmtQ(J.Qn + J.Qp).join(' ')}`
+      : J.VD < -0.0025 ? `deficit de sarcină (extracție): Q = ${fmtQ(J.Qn + J.Qp).join(' ')}, practic neglijabil` : 'fără exces sau deficit de minoritari: Q = 0']);
+  h += g('Curentul, ecuația lui Shockley', [`I_{D} = I_{S}(e^{V_{D}/V_{T}} − 1) = <b>${iv} ${iu}</b>, cu I_{S} = ${isv} ${isu}`,
+    `goluri injectate în n: ${fmt(J.hole * 100, 0)} %; electroni injectați în p: ${fmt((1 - J.hole) * 100, 0)} %`,
+    'J_{D} = J_{nd}(−x_{p}) + J_{pd}(x_{n}): curenții de difuzie sunt proporționali cu pantele distribuțiilor la marginile RSS (tangentele din grafic)']);
+  h += g('Capacități', [`C_{b} = εA/W = C_{b0}/√(1 − V_{D}/V_{0}) = ${cbv} ${cbu}`, J.VD > 0 ? `C_{d} = τ_{T}I_{S}e^{V_{D}/V_{T}}/V_{T} = ${cdv} ${cdu}` : 'C_{d} ≈ 0 (fără injecție)']);
+  $('#calc').innerHTML = h;
+  let n;
+  if (st === 'eq') n = `La echilibru, difuzia purtătorilor majoritari este compensată exact de transportul lor în câmpul electric al regiunii de tranziție, deci curentul net este nul. În RSS rămân ionii ficși ai impurităților, acceptori în p și donori în n, iar bariera internă are înălțimea V_{0} = ${fmt(J.V0, 3)} V.`;
+  else if (st === 'fw') n = `Înălțimea efectivă a barierei scade la V_{0} − V_{D} = ${fmt(J.Vb, 3)} V, iar RSS se îngustează. Mai mulți purtători majoritari pot escalada bariera și devin minoritari în regiunea opusă: la marginile RSS concentrațiile minoritarilor cresc de e^{V_{D}/V_{T}} ori (injecție), apoi scad exponențial prin recombinare, pe distanțe de ordinul lungimilor de difuzie.`;
+  else n = `Bariera crește la V_{0} − V_{D} = ${fmt(J.Vb, 3)} V, iar RSS se lărgește. La marginile RSS concentrațiile minoritarilor scad practic la zero (extracție): minoritarii care ajung prin difuzie la marginea RSS sunt antrenați de câmp în cealaltă regiune. Curentul rezultat, ≈ −I_{S}, este neglijabil.`;
+  const r = J.NA / J.ND;
+  if (r > 3 || r < 1 / 3) n += ` RSS se extinde mai mult în regiunea mai slab dopată (x_{n}/x_{p} = N_{A}/N_{D} = ${sig3(r)}), pentru că numărul ionilor descoperiți este același de ambele părți (N_{A}x_{p} = N_{D}x_{n}). Curentul este dat în principal de purtătorii injectați în regiunea mai slab dopată.`;
+  $('#note').innerHTML = Hm(n);
+}
+
+/* ---------- utilitare de desen ---------- */
+const FONT = '"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif';
+const FONT_C = '"IBM Plex Sans Condensed","Arial Narrow","Roboto Condensed","IBM Plex Sans",system-ui,sans-serif';
+const TAU = Math.PI * 2;
+const C = {};
+const TOK = ['ink', 'ink-2', 'muted', 'rule', 'rule-2', 'panel', 'panel-2', 'fw', 'fw-tint', 'fw-ink', 'rv', 'rv-tint', 'rv-ink', 'eq', 'plot-bg', 'axis', 'dc',
+  'p-bg', 'n-bg', 'scr', 'hole', 'el', 'ion-a', 'ion-d', 'rho-a', 'rho-d', 'cu', 'cu-2', 'cu-edge', 'wire', 'hatch'];
+function readTheme() { const cs = getComputedStyle(document.documentElement); for (const t of TOK) C[t] = cs.getPropertyValue('--' + t).trim(); }
+readTheme();
+if (window.matchMedia) { const mq = matchMedia('(prefers-color-scheme: dark)'); if (mq.addEventListener) mq.addEventListener('change', readTheme); }
+new MutationObserver(readTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class', 'style'] });
+
+const cv = $('#cv'), ctx = cv.getContext('2d'), cvI = $('#cvIV'), ictx = cvI.getContext('2d');
+let dpr = 1;
+const sz = { s: { w: 0, h: 0 }, i: { w: 0, h: 0 } };
+function fitAll() {
+  dpr = Math.max(1, Math.min(3, window.devicePixelRatio || 1));
+  for (const [c, k] of [[cv, 's'], [cvI, 'i']]) {
+    const r = c.getBoundingClientRect();
+    sz[k] = { w: r.width, h: r.height };
+    const w = Math.max(1, Math.round(r.width * dpr)), h = Math.max(1, Math.round(r.height * dpr));
+    if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+  }
+}
+const ro = new ResizeObserver(fitAll);
+ro.observe(cv.parentElement); ro.observe(cvI.parentElement);
+fitAll();
+
+const rcache = new Map();
+function parts(str) {
+  let out = rcache.get(str);
+  if (out) return out;
+  out = []; let i = 0, buf = '';
+  while (i < str.length) {
+    const ch = str[i];
+    if ((ch === '_' || ch === '^') && str[i + 1] === '{') {
+      if (buf) { out.push({ t: buf, k: 0 }); buf = ''; }
+      const j = str.indexOf('}', i + 2);
+      out.push({ t: str.slice(i + 2, j), k: ch === '_' ? 1 : 2 });
+      i = j + 1;
+    } else { buf += ch; i++; }
+  }
+  if (buf) out.push({ t: buf, k: 0 });
+  rcache.set(str, out);
+  return out;
+}
+function rr(c, x, y, w, h, r) {
+  c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r);
+  c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath();
+}
+function measure(c, str, s0, wt) {
+  let w = 0;
+  for (const p of parts(str)) { c.font = `${wt || 400} ${(p.k ? s0 * 0.72 : s0).toFixed(1)}px ${FONT}`; w += c.measureText(p.t).width; }
+  return w;
+}
+function rich(c, str, x, y, o) {
+  o = o || {};
+  const s0 = o.size || 13, wt = o.weight || 400, fam = o.fam || FONT, ps = parts(str);
+  const fN = `${wt} ${s0.toFixed(1)}px ${fam}`, fS = `${wt} ${(s0 * 0.72).toFixed(1)}px ${fam}`;
+  let w = 0; const ws = [];
+  for (const p of ps) { c.font = p.k ? fS : fN; const m = c.measureText(p.t).width; ws.push(m); w += m; }
+  let cx = o.align === 'center' ? x - w / 2 : o.align === 'right' ? x - w : x;
+  c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+  if (o.bg) { c.save(); c.globalAlpha = o.bgA === undefined ? 0.88 : o.bgA; c.fillStyle = o.bg; rr(c, cx - 4, y - s0 * 0.95, w + 8, s0 * 1.38, 4); c.fill(); c.restore(); }
+  for (let i = 0; i < ps.length; i++) {
+    const p = ps[i], dy = p.k === 1 ? s0 * 0.26 : p.k === 2 ? -s0 * 0.42 : 0;
+    c.font = p.k ? fS : fN;
+    if (o.halo) { c.lineWidth = 3.5; c.lineJoin = 'round'; c.strokeStyle = o.halo; c.strokeText(p.t, cx, y + dy); }
+    c.fillStyle = o.color || C.ink; c.fillText(p.t, cx, y + dy);
+    cx += ws[i];
+  }
+  return w;
+}
+function line(c, x1, y1, x2, y2) { c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke(); }
+function tri(c, x, y, ang, s) {
+  c.beginPath(); c.moveTo(x + s * Math.cos(ang), y + s * Math.sin(ang));
+  c.lineTo(x + s * 0.8 * Math.cos(ang + 2.5), y + s * 0.8 * Math.sin(ang + 2.5));
+  c.lineTo(x + s * 0.8 * Math.cos(ang - 2.5), y + s * 0.8 * Math.sin(ang - 2.5)); c.closePath(); c.fill();
+}
+function dimV(c, x, y1, y2, col) {
+  c.save(); c.strokeStyle = col; c.fillStyle = col; c.lineWidth = 1.3; line(c, x, y1, x, y2);
+  const up = y2 < y1 ? -Math.PI / 2 : Math.PI / 2; tri(c, x, y2, up, 7); tri(c, x, y1, up + Math.PI, 7); c.restore();
+}
+function tickStep(range, px) {
+  const target = clamp(px / 55, 2, 12), raw = range / target;
+  const mag = Math.pow(10, Math.floor(Math.log10(raw))), r = raw / mag;
+  return (r < 1.5 ? 1 : r < 3 ? 2 : r < 7 ? 5 : 10) * mag;
+}
+
+/* ---------- așezarea figurii principale ---------- */
+function stageLayout(W, H) {
+  const fs = clamp(W / 66, 10.5, 15);
+  const mL = fs * 4.4, mR = fs * 1.2, cw = Math.max(10, fs * 1.25);
+  const x0 = mL, x1 = W - mR, sx0 = x0 + cw, sx1 = x1 - cw, Xj = (sx0 + sx1) / 2, hw = (sx1 - sx0) / 2;
+  const yW = fs * 1.5, barT = fs * 4.7, barH = Math.max(fs * 6, H * 0.22), barB = barT + barH;
+  const gap = fs * 0.8, top1 = barB + fs * 2.0, bottom = H - fs * 0.5, rest = bottom - top1 - 3 * gap;
+  const box = (y, h) => ({ x: sx0, y, w: sx1 - sx0, h });
+  const M = box(top1, rest * 0.40), R = box(M.y + M.h + gap, rest * 0.17), E = box(R.y + R.h + gap, rest * 0.18), P = box(E.y + E.h + gap, rest * 0.25);
+  return { fs, x0, x1, sx0, sx1, Xj, hw, cw, yW, barT, barH, barB, M, R, E, P };
+}
+
+/* ---------- purtători animați ---------- */
+const rnd = Math.random;
+const jit = () => ({ p1: rnd() * TAU, p2: rnd() * TAU, w1: 1.4 + rnd() * 2.2, w2: 1.4 + rnd() * 2.2 });
+let lat = [], latKey = '', Tanim = 0;
+function buildLattice(L, NA, ND) {
+  const key = [L.sx0, L.sx1, L.barT, L.barH].map(Math.round).join('|') + '|' + Math.log10(NA / ND).toFixed(1);
+  if (key === latKey) return;
+  latKey = key; lat = [];
+  const sHi = Math.max(9, L.fs * 0.95), r = NA / ND;
+  const sP = r >= 1 ? sHi : sHi * Math.sqrt(1 / r), sN = r >= 1 ? sHi * Math.sqrt(r) : sHi, pad = L.fs * 0.5;
+  const gen = (xa, xb, s, kind) => {
+    for (let y = L.barT + pad + s * 0.3; y < L.barB - pad * 0.5; y += s * 0.92)
+      for (let x = xa + s * 0.5; x < xb - s * 0.25; x += s)
+        lat.push(Object.assign({ x: x + (rnd() - 0.5) * s * 0.45, y: y + (rnd() - 0.5) * s * 0.35, kind, cx: (rnd() - 0.5) * s * 0.55, cy: (rnd() - 0.5) * s * 0.45, a: 1 }, jit()));
+  };
+  gen(L.sx0, L.Xj, sP, 'a'); gen(L.Xj, L.sx1, sN, 'd');
+}
+const POOL = 60, minP = [], minN = [], xing = [];
+for (let i = 0; i < POOL; i++) { minP.push(Object.assign({ d: rnd(), yf: rnd(), u: rnd(), a: 0 }, jit())); minN.push(Object.assign({ d: rnd(), yf: rnd(), u: rnd(), a: 0 }, jit())); }
+let accH = 0, accE = 0;
+function stepCarriers(J, G, dtP, dtR) {
+  const kA = 1 - Math.exp(-dtR * 5), g = clamp(J.VD / J.vmax, 0, 1);
+  const pool = (arr, c0, cE, Lv, span) => {
+    for (const m of arr) {
+      if (dtP > 0) { m.d += (rnd() - 0.5) * 0.05 * dtP; if (m.d < 0) m.d = -m.d; if (m.d > 1) m.d = 2 - m.d; m.yf = clamp(m.yf + (rnd() - 0.5) * 0.05 * dtP, 0.04, 0.96); }
+      const dpx = m.d * span, c = c0 + (cE - c0) * Math.exp(-dpx / Lv);
+      let acc = 0.10 * Math.min(1, c / c0);
+      if (cE > c0 * 1.0001) acc += 0.88 * g * (c - c0) / (cE - c0);
+      m.a += ((m.u < acc ? 1 : 0) - m.a) * kA;
+    }
+  };
+  pool(minP, J.np0, J.npE, G.LvN, G.spanP);
+  pool(minN, J.pn0, J.pnE, G.LvP, G.spanN);
+  if (dtP > 0) {
+    const fw = J.VD > 0.005, rv = J.VD < -0.01;
+    const rate = fw ? 7 * g * g : rv ? 0.7 : 0;
+    accH += rate * dtP * (fw ? J.hole * 2 : 1); accE += rate * dtP * (fw ? (1 - J.hole) * 2 : 1);
+    while (accH >= 1) { accH -= 1; xing.push({ kind: 'h', mode: fw ? 'inj' : 'ext', ph: fw ? 0 : -1, t: 0, d: fw ? 0 : (0.15 + rnd() * 0.5) * G.LvP, yf: 0.1 + rnd() * 0.8, a: fw ? 1 : 0 }); }
+    while (accE >= 1) { accE -= 1; xing.push({ kind: 'e', mode: fw ? 'inj' : 'ext', ph: fw ? 0 : -1, t: 0, d: fw ? 0 : (0.15 + rnd() * 0.5) * G.LvN, yf: 0.1 + rnd() * 0.8, a: fw ? 1 : 0 }); }
+    if (!fw && !rv) { accH = 0; accE = 0; }
+    for (let i = xing.length - 1; i >= 0; i--) {
+      const x = xing[i], Lv = x.kind === 'h' ? G.LvP : G.LvN;
+      x.yf = clamp(x.yf + (rnd() - 0.5) * 0.25 * dtP, 0.05, 0.95);
+      if (x.ph === -1) { x.a = Math.min(1, x.a + dtP * 3); x.d -= Lv * 0.9 * dtP; if (x.d <= 0) { x.ph = 0; x.d = 0; } }
+      else if (x.ph === 0) { x.t += dtP / (x.mode === 'inj' ? 0.6 : 0.25); if (x.t >= 1) { x.ph = 1; x.d = 0; } }
+      else { x.d += Lv * (x.mode === 'inj' ? 0.8 : 1.6) * dtP; x.a = x.mode === 'inj' ? Math.exp(-x.d / Lv) : Math.max(0, 1 - x.d / (0.5 * Lv)); if (x.a < 0.05) xing.splice(i, 1); }
+    }
+    if (xing.length > 300) xing.splice(0, xing.length - 300);
+  }
+}
+
+/* ---------- figura principală ---------- */
+const sc = { v: 0 }, ys = { m: 0, e: 0, p: 0 };
+const lerpLog = (cur, tg, k) => cur > 0 ? Math.exp(Math.log(cur) + (Math.log(tg) - Math.log(cur)) * k) : tg;
+function psiAt(J, x) {
+  if (x <= -J.xp) return 0;
+  if (x <= 0) return q * J.NA / (2 * EPS) * (x + J.xp) * (x + J.xp);
+  if (x < J.xn) return J.Vb - q * J.ND / (2 * EPS) * (x - J.xn) * (x - J.xn);
+  return J.Vb;
+}
+function copper(c, x1, x2, y, h) {
+  const g = c.createLinearGradient(x1, 0, x2, 0); g.addColorStop(0, C['cu-2']); g.addColorStop(1, C.cu);
+  c.fillStyle = g; c.fillRect(x1, y, x2 - x1, h); c.strokeStyle = C['cu-edge']; c.lineWidth = 1; c.strokeRect(x1 + 0.5, y + 0.5, x2 - x1 - 1, h - 1);
+}
+function drawCircuit(c, J, L) {
+  const fs = L.fs, yW = L.yW, xa = (L.x0 + L.sx0) / 2, xk = (L.sx1 + L.x1) / 2, xs = L.Xj, fwd = J.VD >= 0;
+  c.save(); c.strokeStyle = C.wire; c.fillStyle = C.wire; c.lineWidth = 2; c.lineCap = 'round'; c.lineJoin = 'round';
+  c.beginPath(); c.moveTo(xa, L.barT); c.lineTo(xa, yW); c.lineTo(xs - 6, yW); c.moveTo(xs + 6, yW); c.lineTo(xk, yW); c.lineTo(xk, L.barT); c.stroke();
+  const plate = (x, long) => { c.lineWidth = long ? 2.2 : 4.5; c.lineCap = 'butt'; const h = long ? fs * 1.0 : fs * 0.55; line(c, x, yW - h, x, yW + h); };
+  plate(xs - 6, fwd); plate(xs + 6, !fwd);
+  const on = J.ID > 0;
+  c.fillStyle = on ? C.wire : C.muted;
+  tri(c, xa, (yW + L.barT) / 2 + fs * 0.2, on ? Math.PI / 2 : -Math.PI / 2, 8);
+  c.restore();
+  const st = stOf(J), col = st === 'fw' ? C['fw-ink'] : st === 'rv' ? C['rv-ink'] : C.muted;
+  const sg = { size: fs * 0.95, weight: 700, color: C.wire, align: 'center' };
+  rich(c, '+', fwd ? xs - 6 : xs + 6, yW - fs * 1.08, sg);
+  rich(c, '−', fwd ? xs + 6 : xs - 6, yW - fs * 1.08, sg);
+  const w1 = rich(c, `V_{D} = ${fmtV(J.VD)} V`, xs + fs * 1.1, yW + fs * 1.35, { size: fs * 0.98, weight: 600 });
+  rich(c, st === 'fw' ? '(polarizare directă)' : st === 'rv' ? '(polarizare inversă)' : '(echilibru termic)', xs + fs * 1.1 + w1 + 6, yW + fs * 1.35, { size: fs * 0.85, weight: 600, color: col });
+  const [iv, iu] = fmtI(J.ID);
+  rich(c, `I_{D} = ${iv} ${iu}`, xa + fs * 0.7, (yW + L.barT) / 2 - fs * 0.05, { size: fs * 0.9, weight: 600, color: on ? C.ink : C.muted });
+  rich(c, 'anod', xa + fs * 0.6, L.barT - fs * 0.28, { size: fs * 0.82, color: C['ink-2'], fam: FONT_C });
+  rich(c, 'catod', xk - fs * 0.6, L.barT - fs * 0.28, { size: fs * 0.82, color: C['ink-2'], align: 'right', fam: FONT_C });
+}
+function drawBar(c, J, L, G, xL, xR, dtR) {
+  const fs = L.fs, k = 1 - Math.exp(-dtR * 6);
+  c.fillStyle = C['p-bg']; c.fillRect(L.sx0, L.barT, L.Xj - L.sx0, L.barH);
+  c.fillStyle = C['n-bg']; c.fillRect(L.Xj, L.barT, L.sx1 - L.Xj, L.barH);
+  c.fillStyle = C.scr; c.fillRect(xL, L.barT, Math.max(1, xR - xL), L.barH);
+  copper(c, L.x0, L.sx0, L.barT, L.barH); copper(c, L.sx1, L.x1, L.barT, L.barH);
+  const sHi = Math.max(10, fs * 1.05), r0 = Math.min(fs * 0.36, sHi * 0.36);
+  c.lineWidth = 1.3;
+  for (const t of lat) {
+    const inS = t.x >= xL && t.x <= xR;
+    t.a += ((inS ? 0 : 1) - t.a) * k;
+    const col = t.kind === 'a' ? C['ion-a'] : C['ion-d'];
+    c.globalAlpha = inS ? 1 : 0.4; c.strokeStyle = col;
+    c.beginPath(); c.arc(t.x, t.y, r0, 0, TAU);
+    c.moveTo(t.x - r0 * 0.55, t.y); c.lineTo(t.x + r0 * 0.55, t.y);
+    if (t.kind === 'd') { c.moveTo(t.x, t.y - r0 * 0.55); c.lineTo(t.x, t.y + r0 * 0.55); }
+    c.stroke();
+    if (S.car && t.a > 0.03) {
+      const px = t.x + t.cx + 1.2 * Math.sin(t.w1 * Tanim + t.p1), py = t.y + t.cy + 1.2 * Math.sin(t.w2 * Tanim + t.p2);
+      c.globalAlpha = t.a * 0.95; c.beginPath(); c.arc(px, py, fs * 0.24, 0, TAU);
+      if (t.kind === 'a') { c.strokeStyle = C.hole; c.stroke(); } else { c.fillStyle = C.el; c.fill(); }
+    }
+  }
+  c.globalAlpha = 1;
+  if (S.car) {
+    const rm = fs * 0.27;
+    c.fillStyle = C.el;
+    for (const m of minP) if (m.a > 0.03) { c.globalAlpha = m.a; c.beginPath(); c.arc(xL - m.d * G.spanP + Math.sin(m.w1 * Tanim + m.p1), L.barT + m.yf * L.barH, rm, 0, TAU); c.fill(); }
+    c.strokeStyle = C.hole; c.lineWidth = 1.6;
+    for (const m of minN) if (m.a > 0.03) { c.globalAlpha = m.a; c.beginPath(); c.arc(xR + m.d * G.spanN + Math.sin(m.w1 * Tanim + m.p1), L.barT + m.yf * L.barH, rm, 0, TAU); c.stroke(); }
+    for (const x of xing) {
+      let px;
+      if (x.ph === -1) px = x.kind === 'e' ? xL - x.d : xR + x.d;
+      else if (x.ph === 0) { const fwdDir = (x.kind === 'h') === (x.mode === 'inj'); px = fwdDir ? xL + (xR - xL) * x.t : xR - (xR - xL) * x.t; }
+      else px = ((x.kind === 'h') === (x.mode === 'inj')) ? xR + x.d : xL - x.d;
+      if (px < L.sx0 || px > L.sx1) continue;
+      c.globalAlpha = x.a; c.beginPath(); c.arc(px, L.barT + x.yf * L.barH, rm, 0, TAU);
+      if (x.kind === 'e') { c.fillStyle = C.el; c.fill(); } else { c.strokeStyle = C.hole; c.stroke(); }
+    }
+    c.globalAlpha = 1;
+  }
+  c.save(); c.strokeStyle = C['ink-2']; c.globalAlpha = 0.55; c.lineWidth = 1.2; line(c, L.Xj, L.barT, L.Xj, L.barB); c.restore();
+  if (xR - xL > fs * 1.2) {
+    const y = L.barT - fs * 0.65, wE = 1.4 + 2.4 * clamp(J.Emax / J.lim.Emax, 0, 1);
+    c.save(); c.strokeStyle = C.dc; c.fillStyle = C.dc; c.lineWidth = wE; line(c, xR - 2, y, xL + 8, y); tri(c, xL + 4, y, Math.PI, 7 + wE); c.restore();
+    rich(c, 'E', xL - fs * 0.35, y + fs * 0.38, { size: fs * 1.0, weight: 700, align: 'right', color: C.dc });
+  }
+  rich(c, 'p', L.sx0 + fs * 0.5, L.barT + fs * 1.55, { size: fs * 1.5, weight: 700, halo: C['p-bg'] });
+  rich(c, 'n', L.sx1 - fs * 0.5, L.barT + fs * 1.55, { size: fs * 1.5, weight: 700, align: 'right', halo: C['n-bg'] });
+  const yD = L.barB - fs * 0.55;
+  if (xR - xL > 14) { c.save(); c.strokeStyle = C.ink; c.fillStyle = C.ink; c.lineWidth = 1.2; line(c, xL + 1, yD, xR - 1, yD); tri(c, xL + 2, yD, Math.PI, 6); tri(c, xR - 2, yD, 0, 6); c.restore(); }
+  rich(c, `W = ${sig3(J.W * 1e4)} µm`, (xL + xR) / 2, yD - fs * 0.4, { size: fs * 0.85, weight: 600, align: 'center', bg: C.panel, bgA: 0.85 });
+  const ya = L.barB + fs * 1.25, lo = { size: fs * 0.88, weight: 600, color: C['ink-2'] };
+  rich(c, '−x_{p}', xL - 3, ya, Object.assign({}, lo, { align: 'right' }));
+  rich(c, 'x_{n}', xR + 3, ya, lo);
+  if (xR - xL > fs * 4) rich(c, '0', L.Xj, ya, Object.assign({}, lo, { align: 'center' }));
+  if (xR - xL > fs * 7) rich(c, 'RSS', (xL + xR) / 2, L.barT + fs * 1.2, { size: fs * 0.85, weight: 700, align: 'center', color: C['ink-2'], bg: C.panel, bgA: 0.8 });
+}
+function frameBox(c, b) { c.fillStyle = C['plot-bg']; c.fillRect(b.x, b.y, b.w, b.h); c.strokeStyle = C.rule; c.lineWidth = 1; c.strokeRect(b.x + 0.5, b.y + 0.5, b.w - 1, b.h - 1); }
+function sideLabel(c, L, b, s) { rich(c, s, b.x - L.fs * 0.5, b.y + b.h / 2 + L.fs * 0.35, { size: L.fs * 1.05, weight: 700, align: 'right', color: C['ink-2'] }); }
+function drawMinority(c, J, L, G, xL, xR, X, dtR) {
+  const b = L.M, fs = L.fs, k = 1 - Math.exp(-dtR / 0.16);
+  frameBox(c, b);
+  c.fillStyle = C['panel-2']; c.fillRect(xL, b.y + 1, Math.max(1, xR - xL), b.h - 2);
+  const nAt = d => J.np0 + (J.npE - J.np0) * Math.exp(-d / G.LvN), pAt = d => J.pn0 + (J.pnE - J.pn0) * Math.exp(-d / G.LvP);
+  c.save(); c.beginPath(); c.rect(b.x, b.y, b.w, b.h); c.clip();
+  if (!S.log) {
+    ys.m = lerpLog(ys.m, 1.28 * Math.max(J.npE, J.pnE, J.np0, J.pn0), k);
+    const Y = v => b.y + b.h - v / ys.m * b.h;
+    const side = (xa, xb, fn, dOf, c0, col) => {
+      const n = 120, pts = [];
+      for (let i = 0; i <= n; i++) { const x = xa + (xb - xa) * i / n; pts.push([x, Y(fn(dOf(x)))]); }
+      c.beginPath(); c.moveTo(xa, Y(c0)); pts.forEach(p => c.lineTo(p[0], p[1])); c.lineTo(xb, Y(c0)); c.closePath();
+      c.save(); c.clip(); c.strokeStyle = C.hatch; c.globalAlpha = 0.45; c.lineWidth = 1;
+      c.beginPath(); for (let x = xa - b.h; x < xb + b.h; x += 7) { c.moveTo(x, b.y + b.h); c.lineTo(x + b.h, b.y); } c.stroke(); c.restore();
+      c.save(); c.setLineDash([2, 4]); c.strokeStyle = C.muted; c.lineWidth = 1.3; line(c, xa, Y(c0), xb, Y(c0)); c.restore();
+      c.beginPath(); pts.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.strokeStyle = col; c.lineWidth = 2.6; c.stroke();
+    };
+    side(L.sx0, xL, nAt, x => xL - x, J.np0, C.el);
+    side(xR, L.sx1, pAt, x => x - xR, J.pn0, C.hole);
+    c.restore();
+    c.fillStyle = C.el; c.beginPath(); c.arc(xL, Y(J.npE), 4.5, 0, TAU); c.fill();
+    c.fillStyle = C.hole; c.beginPath(); c.arc(xR, Y(J.pnE), 4.5, 0, TAU); c.fill();
+    const ext = J.VD < -0.005, pill = { size: fs * 0.82, weight: 600, bg: C['plot-bg'], bgA: 0.85 };
+    const yl = v => clamp(Y(v) - 7, b.y + fs * 2.4, b.y + b.h - 5);
+    rich(c, ext ? 'n_{p}(−x_{p}) ≈ 0 (extracție)' : `n_{p}(−x_{p}) = ${sciC(J.npE)}`, xL - 7, yl(J.npE), Object.assign({}, pill, { align: 'right', color: C.el }));
+    rich(c, ext ? 'p_{n}(x_{n}) ≈ 0 (extracție)' : `p_{n}(x_{n}) = ${sciC(J.pnE)}`, xR + 7, yl(J.pnE), Object.assign({}, pill, { color: C.hole }));
+    const yEq = y => y + fs * 1.05 <= b.y + b.h - 3 ? y + fs * 1.05 : y - 5;
+    rich(c, 'n_{p0}', L.sx0 + 5, yEq(Y(J.np0)), { size: fs * 0.8, weight: 600, color: C.muted });
+    rich(c, 'p_{n0}', L.sx1 - 5, yEq(Y(J.pn0)), { size: fs * 0.8, weight: 600, color: C.muted, align: 'right' });
+    for (const f of [0, 0.5, 1]) rich(c, f ? sciC(ys.m * f, 2) : '0', b.x - 5, b.y + b.h - f * b.h + (f === 1 ? fs * 0.75 : f ? fs * 0.3 : 0), { size: fs * 0.75, align: 'right', color: C.muted });
+    if (Math.abs(J.VD) > 0.003) {
+      const fw = J.VD > 0, tN = [xL - G.LvN, Y(J.np0)], tP = [xR + G.LvP, Y(J.pn0)];
+      const shN = Math.abs(Y(J.np0) - Y(J.npE)) > fs * 2.5, shP = Math.abs(Y(J.pn0) - Y(J.pnE)) > fs * 2.5;
+      c.save(); c.setLineDash([6, 4]); c.strokeStyle = C.rv; c.lineWidth = 1.7;
+      if (shN) line(c, xL, Y(J.npE), tN[0], tN[1]);
+      if (shP) line(c, xR, Y(J.pnE), tP[0], tP[1]);
+      c.restore();
+      c.fillStyle = C.rv; for (const [t, sh] of [[tN, shN], [tP, shP]]) if (sh) { c.beginPath(); c.arc(t[0], t[1], 3.2, 0, TAU); c.fill(); }
+      const yLab = y => (y + fs * 1.2 > b.y + b.h - 3) ? y - 6 : y + fs * 1.2, lo = { size: fs * 0.85, weight: 700, color: C['rv-ink'] };
+      if (shN && tN[0] > L.sx0 + fs) rich(c, 'L_{n}', tN[0], yLab(tN[1]), Object.assign({}, lo, { align: 'center' }));
+      if (shP && tP[0] < L.sx1 - fs) rich(c, 'L_{p}', tP[0], yLab(tP[1]), Object.assign({}, lo, { align: 'center' }));
+      const so = { size: fs * 0.76, weight: 600, color: C['rv-ink'], bg: C['plot-bg'], bgA: 0.85 };
+      if (fw && shN && tN[0] - fs * 7 > L.sx0) rich(c, 'panta ∝ J_{nd}(−x_{p})', tN[0] - fs * 0.9, tN[1] - 7, Object.assign({}, so, { align: 'right' }));
+      if (fw && shP && tP[0] + fs * 7 < L.sx1) rich(c, 'panta ∝ J_{pd}(x_{n})', tP[0] + fs * 0.9, tP[1] - 7, so);
+      if (fw && Y(J.np0) - Y(J.npE) > fs * 3) {
+        const qo = { size: fs * 0.9, weight: 700, color: C['ink-2'], align: 'center', bg: C['plot-bg'], bgA: 0.75 };
+        rich(c, 'Q_{n}', xL - G.LvN * 0.3, Y(J.np0) - (Y(J.np0) - Y(J.npE)) * 0.18, qo);
+        rich(c, 'Q_{p}', xR + G.LvP * 0.3, Y(J.pn0) - (Y(J.pn0) - Y(J.pnE)) * 0.18, qo);
+      }
+    }
+  } else {
+    const Y = v => b.y + b.h - Math.log10(Math.max(v, 1)) / 19 * b.h;
+    const P = [], N = [];
+    for (let x = L.sx0; x <= L.sx1; x += 2) {
+      let p, n;
+      if (x <= xL) { p = J.NA; n = nAt(xL - x); } else if (x >= xR) { n = J.ND; p = pAt(x - xR); }
+      else { const ps = psiAt(J, (x - L.Xj) / sc.v); p = J.NA * Math.exp(-ps / VT); n = J.ND * Math.exp(-(J.Vb - ps) / VT); }
+      P.push([x, Y(p)]); N.push([x, Y(n)]);
+    }
+    c.save(); c.setLineDash([5, 4]); c.strokeStyle = C.muted; c.lineWidth = 1.2; line(c, b.x, Y(NI), b.x + b.w, Y(NI)); c.restore();
+    for (const [arr, col] of [[P, C.hole], [N, C.el]]) { c.beginPath(); arr.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.strokeStyle = col; c.lineWidth = 2.6; c.stroke(); }
+    c.restore();
+    rich(c, 'n_{i}', L.sx1 - 5, Y(NI) - 5, { size: fs * 0.8, align: 'right', color: C.muted });
+    rich(c, 'p_{p} ≈ N_{A}', L.sx0 + 5, Y(J.NA) + fs * 1.1, { size: fs * 0.82, weight: 600, color: C.hole });
+    rich(c, 'n_{n} ≈ N_{D}', L.sx1 - 5, Y(J.ND) + fs * 1.1, { size: fs * 0.82, weight: 600, color: C.el, align: 'right' });
+    rich(c, 'n_{p}', L.sx0 + 5, Y(nAt(xL - L.sx0)) - 5, { size: fs * 0.82, weight: 600, color: C.el });
+    rich(c, 'p_{n}', L.sx1 - 5, Y(pAt(L.sx1 - xR)) - 5, { size: fs * 0.82, weight: 600, color: C.hole, align: 'right' });
+    for (const e of [0, 5, 10, 15]) rich(c, `10^{${e}}`, b.x - 5, Y(Math.pow(10, e)) + fs * 0.3, { size: fs * 0.75, align: 'right', color: C.muted });
+  }
+  rich(c, S.log ? 'Concentrațiile purtătorilor, pe scară logaritmică [cm^{−3}]' : 'Purtători minoritari: n_{p}(x) în regiunea p, p_{n}(x) în regiunea n [cm^{−3}]', b.x + 6, b.y + fs * 1.15, { size: fs * 0.88, weight: 600, bg: C['plot-bg'], bgA: 0.85 });
+}
+function drawRho(c, J, L, xL, xR, xL0, xR0) {
+  const b = L.R, fs = L.fs, mid = b.y + b.h / 2, rmax = 1.25 * Math.max(J.NA, J.ND), hs = b.h / 2 / rmax;
+  frameBox(c, b); sideLabel(c, L, b, 'ρ(x)');
+  c.strokeStyle = C.axis; c.lineWidth = 1; line(c, b.x, mid, b.x + b.w, mid);
+  const hA = Math.max(2, J.NA * hs), hD = Math.max(2, J.ND * hs);
+  c.fillStyle = C['rho-a']; c.fillRect(xL, mid, L.Xj - xL, hA); c.strokeStyle = C['ion-a']; c.lineWidth = 1.6; c.strokeRect(xL, mid, L.Xj - xL, hA);
+  c.fillStyle = C['rho-d']; c.fillRect(L.Xj, mid - hD, xR - L.Xj, hD); c.strokeStyle = C['ion-d']; c.strokeRect(L.Xj, mid - hD, xR - L.Xj, hD);
+  if (S.ref && Math.abs(J.VD) > 0.005) {
+    c.save(); c.setLineDash([3, 3]); c.strokeStyle = C.muted; c.lineWidth = 1.1;
+    c.strokeRect(xL0, mid, L.Xj - xL0, hA); c.strokeRect(L.Xj, mid - hD, xR0 - L.Xj, hD); c.restore();
+  }
+  rich(c, '−qN_{A}', xL - 4, mid + Math.min(hA, b.h / 2 - 2) - 2, { size: fs * 0.82, weight: 600, align: 'right', color: C['ion-a'] });
+  rich(c, '+qN_{D}', xR + 4, mid - Math.min(hD, b.h / 2 - 2) + fs * 0.75, { size: fs * 0.82, weight: 600, color: C['ion-d'] });
+}
+function drawField(c, J, L, xL, xR, xL0, xR0, dtR) {
+  const b = L.E, fs = L.fs, k = 1 - Math.exp(-dtR / 0.16), y0 = b.y + b.h * 0.14;
+  ys.e = lerpLog(ys.e, 1.12 * Math.max(J.Emax, J.eq.Emax), k);
+  const Y = e => y0 + e / ys.e * b.h * 0.8;
+  frameBox(c, b); sideLabel(c, L, b, 'E(x)');
+  c.strokeStyle = C.axis; c.lineWidth = 1; line(c, b.x, y0, b.x + b.w, y0);
+  if (S.ref && Math.abs(J.VD) > 0.005) {
+    c.save(); c.setLineDash([3, 3]); c.strokeStyle = C.muted; c.lineWidth = 1.1;
+    c.beginPath(); c.moveTo(xL0, y0); c.lineTo(L.Xj, Y(J.eq.Emax)); c.lineTo(xR0, y0); c.stroke(); c.restore();
+  }
+  c.beginPath(); c.moveTo(xL, y0); c.lineTo(L.Xj, Y(J.Emax)); c.lineTo(xR, y0); c.closePath();
+  c.save(); c.globalAlpha = 0.16; c.fillStyle = C.dc; c.fill(); c.restore();
+  c.strokeStyle = C.dc; c.lineWidth = 2.2; c.stroke();
+  rich(c, `E(0) = −${sig3(J.Emax / 1e3)} kV/cm`, L.Xj + 8, Math.min(Y(J.Emax), b.y + b.h - 4), { size: fs * 0.82, weight: 600, color: C.dc, bg: C['plot-bg'], bgA: 0.85 });
+}
+function drawPsi(c, J, L, X, xR, dtR) {
+  const b = L.P, fs = L.fs, k = 1 - Math.exp(-dtR / 0.16), y0 = b.y + b.h * 0.86;
+  ys.p = lerpLog(ys.p, 1.25 * Math.max(J.V0, J.Vb), k);
+  const Y = v => y0 - v / ys.p * b.h * 0.8, xOf = px => (px - L.Xj) / sc.v;
+  frameBox(c, b); sideLabel(c, L, b, 'Ψ(x)');
+  c.strokeStyle = C.axis; c.lineWidth = 1; line(c, b.x, y0, b.x + b.w, y0);
+  const curve = (JJ) => { c.beginPath(); for (let px = L.sx0; px <= L.sx1; px += 2) { const y = Y(psiAt(JJ, xOf(px))); px === L.sx0 ? c.moveTo(px, y) : c.lineTo(px, y); } c.stroke(); };
+  if (S.ref && Math.abs(J.VD) > 0.005) { c.save(); c.setLineDash([4, 3]); c.strokeStyle = C.muted; c.lineWidth = 1.3; curve(J.eq); c.restore();
+    rich(c, `V_{0} = ${fmt(J.V0, 3)} V`, L.sx1 - 6, Y(J.V0) + (J.Vb > J.V0 ? fs * 1.15 : -5), { size: fs * 0.8, align: 'right', color: C.muted }); }
+  c.strokeStyle = C.ink; c.lineWidth = 2.6; curve(J);
+  const xd = xR + Math.max(fs * 1.5, (L.sx1 - xR) * 0.22);
+  dimV(c, xd, y0, Y(J.Vb), C.ink);
+  rich(c, Math.abs(J.VD) < 0.0025 ? `V_{0} = ${fmt(J.V0, 3)} V` : `V_{0} − V_{D} = ${fmt(J.Vb, 3)} V`, xd + 7, (y0 + Y(J.Vb)) / 2 + fs * 0.35, { size: fs * 0.88, weight: 600, bg: C['plot-bg'], bgA: 0.85 });
+}
+function drawStage(J, dtR, dtP) {
+  const W = sz.s.w, H = sz.s.h;
+  if (W < 100 || H < 100) return;
+  const c = ctx, L = stageLayout(W, H), fs = L.fs;
+  c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
+  const scT = 0.42 * L.hw / Math.max(J.lim.xp, J.lim.xn);
+  sc.v = lerpLog(sc.v, scT, 1 - Math.exp(-dtR / 0.2));
+  const X = x => L.Xj + x * sc.v, xL = X(-J.xp), xR = X(J.xn), xL0 = X(-J.eq.xp), xR0 = X(J.eq.xn);
+  const G = { LvN: 0.33 * L.hw, LvP: 0.33 * L.hw * LP / LN, spanP: Math.max(1, xL - L.sx0), spanN: Math.max(1, L.sx1 - xR) };
+  buildLattice(L, J.NA, J.ND);
+  stepCarriers(J, G, dtP, dtR);
+  drawCircuit(c, J, L);
+  drawBar(c, J, L, G, xL, xR, dtR);
+  drawMinority(c, J, L, G, xL, xR, X, dtR);
+  drawRho(c, J, L, xL, xR, xL0, xR0);
+  drawField(c, J, L, xL, xR, xL0, xR0, dtR);
+  drawPsi(c, J, L, X, xR, dtR);
+  c.save(); c.setLineDash([2, 4]); c.lineWidth = 1; c.strokeStyle = C['ink-2']; c.globalAlpha = 0.45;
+  for (const x of [xL, xR]) line(c, x, L.barB, x, L.P.y + L.P.h);
+  c.globalAlpha = 0.3; line(c, L.Xj, L.barB, L.Xj, L.P.y + L.P.h);
+  if (S.ref && Math.abs(J.VD) > 0.005) { c.globalAlpha = 0.35; c.setLineDash([6, 4]); c.strokeStyle = C.muted; for (const x of [xL0, xR0]) line(c, x, L.barT, x, L.P.y + L.P.h); }
+  c.restore();
+}
+
+/* ---------- caracteristica statică I_D = f(V_D) ---------- */
+function drawIV(J, now) {
+  const W = sz.i.w, H = sz.i.h;
+  if (W < 80 || H < 60) return;
+  const c = ictx, fs = clamp(W / 30, 10.5, 13.5);
+  c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
+  const b = { x: fs * 3.6, y: fs * 1.3, w: W - fs * 4.4, h: H - fs * 3.5 };
+  const xmin = -1, xmax = J.vmax + 0.04, imax = J.IS * (Math.exp(J.vmax / VT) - 1) * 1.12, ymin = -0.08 * imax;
+  const X = v => b.x + (v - xmin) / (xmax - xmin) * b.w, Y = i => b.y + b.h - (i - ymin) / (imax - ymin) * b.h;
+  c.fillStyle = C['plot-bg']; c.fillRect(b.x, b.y, b.w, b.h);
+  c.strokeStyle = C.rule; c.lineWidth = 1; c.strokeRect(b.x + 0.5, b.y + 0.5, b.w - 1, b.h - 1);
+  c.strokeStyle = C.axis; c.lineWidth = 1.2; line(c, b.x, Y(0), b.x + b.w, Y(0)); line(c, X(0), b.y, X(0), b.y + b.h);
+  c.beginPath();
+  for (let i = 0; i <= 200; i++) { const v = xmin + (xmax - xmin) * i / 200, y = Y(J.IS * (Math.exp(v / VT) - 1)); i ? c.lineTo(X(v), Math.max(b.y - 2, y)) : c.moveTo(X(v), y); }
+  c.strokeStyle = C.ink; c.lineWidth = 2.4; c.stroke();
+  c.fillStyle = C.muted; c.font = `400 ${(fs * 0.85).toFixed(1)}px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'top';
+  for (const v of [-1, -0.5, 0, 0.5]) if (v <= xmax) c.fillText(fmt(v, 1), X(v), b.y + b.h + 4);
+  const [tv, tu] = fmtI(imax / 1.12);
+  rich(c, `${tv} ${tu}`, b.x - 5, Y(imax / 1.12) + fs * 0.35, { size: fs * 0.82, align: 'right', color: C.muted });
+  rich(c, '0', b.x - 5, Y(0) + fs * 0.35, { size: fs * 0.82, align: 'right', color: C.muted });
+  rich(c, 'V_{D} [V]', b.x + b.w, b.y + b.h + fs * 2.3, { size: fs * 0.9, weight: 600, align: 'right' });
+  rich(c, 'I_{D}', b.x - 5, b.y - fs * 0.3, { size: fs * 0.9, weight: 600, align: 'right' });
+  rich(c, 'I_{D} ≈ −I_{S}, practic nul', X(-0.95), Y(0) - 6, { size: fs * 0.78, color: C.muted });
+  const st = stOf(J), col = st === 'fw' ? C.fw : st === 'rv' ? C.rv : C.eq;
+  const vx = clamp(J.VD, xmin, xmax), mx = X(vx), my = Y(J.ID);
+  c.save(); c.setLineDash([3, 3]); c.strokeStyle = C['ink-2']; c.globalAlpha = 0.6; line(c, mx, my, mx, Y(0)); line(c, mx, my, b.x, my); c.restore();
+  if (S.playing && !reduceMotion) { const ph = (now / 1000 % 1.6) / 1.6; c.save(); c.globalAlpha = 0.3 * (1 - ph); c.fillStyle = col; c.beginPath(); c.arc(mx, my, 7 + 10 * ph, 0, TAU); c.fill(); c.restore(); }
+  c.beginPath(); c.arc(mx, my, 6.5, 0, TAU); c.fillStyle = col; c.fill(); c.lineWidth = 2.2; c.strokeStyle = C['plot-bg']; c.stroke();
+  if (J.VD < xmin) rich(c, `← V_{D} = ${fmtV(J.VD)} V`, b.x + 10, Y(0) - fs * 1.4, { size: fs * 0.82, weight: 600, color: col });
+  rich(c, 'PSF', mx + (mx > b.x + b.w - fs * 4 ? -10 : 10), my - 8, { size: fs * 0.9, weight: 700, align: mx > b.x + b.w - fs * 4 ? 'right' : 'left', bg: C['plot-bg'], bgA: 0.8 });
+}
+
+/* ---------- bucla principală ---------- */
+let last = performance.now();
+function frame(now) {
+  const dtR = Math.min(0.05, Math.max(0, (now - last) / 1000)), dtP = S.playing ? dtR * S.speed : 0;
+  last = now;
+  if (S.playing) Tanim += dtR;
+  advanceTween(now);
+  const k = 1 - Math.exp(-dtR / 0.09);
+  for (const key of ['vd', 'lna', 'lnd']) {
+    const d = S[key] - disp[key];
+    if (d !== 0) disp[key] = Math.abs(d) < 1e-4 ? S[key] : disp[key] + d * k;
+  }
+  const J = derive();
+  updateReadout(J);
+  drawStage(J, dtR, dtP);
+  drawIV(J, now);
+  requestAnimationFrame(frame);
+}
+wire();
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>Dispozitive electronice: materiale interactive</title>
+<meta name="description" content="Aplicații interactive care însoțesc cursul universitar „Dispozitive electronice” de Gabriel Bonteanu (Editura Performantica, Iași, 2026).">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+  --font:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  color-scheme:light;
+  --page:#eceff3;--panel:#ffffff;--panel-2:#f4f6f8;--ink:#1a2130;--ink-2:#3a4354;--muted:#5b6577;--rule:#d7dce3;--rule-2:#bcc4cf;--focus:#3451c6;
+  --tag:#e6ecfa;--tag-ink:#2a479c;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  color-scheme:dark;
+  --page:#11141a;--panel:#181c24;--panel-2:#1f242d;--ink:#e6e9ef;--ink-2:#c3c9d4;--muted:#98a2b3;--rule:#2b313c;--rule-2:#3d4553;--focus:#8ea2ff;
+  --tag:#1d2740;--tag-ink:#a9c4ff;
+}}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --page:#11141a;--panel:#181c24;--panel-2:#1f242d;--ink:#e6e9ef;--ink-2:#c3c9d4;--muted:#98a2b3;--rule:#2b313c;--rule-2:#3d4553;--focus:#8ea2ff;
+  --tag:#1d2740;--tag-ink:#a9c4ff;
+}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--page);color:var(--ink);font:400 16px/1.5 var(--font);-webkit-font-smoothing:antialiased}
+.app{max-width:1080px;margin:0 auto;padding:clamp(20px,4vw,44px) clamp(14px,3vw,28px) 28px}
+.kicker{margin:0 0 6px;font-size:13.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+h1{margin:0;font-size:clamp(28px,4.2vw,42px);line-height:1.1;font-weight:600;letter-spacing:-.015em}
+.lede{margin:12px 0 0;max-width:68ch;color:var(--ink-2);font-size:clamp(16px,1.5vw,17.5px)}
+.list{list-style:none;margin:clamp(22px,3.5vw,34px) 0 0;padding:0;display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr))}
+.card{display:flex;flex-direction:column;gap:8px;height:100%;padding:16px 18px 15px;background:var(--panel);border:1px solid var(--rule);border-radius:10px;color:inherit;text-decoration:none}
+.card:hover{border-color:var(--rule-2);background:var(--panel-2)}
+.card:focus-visible{outline:2.5px solid var(--focus);outline-offset:2px}
+.tag{align-self:flex-start;padding:2px 9px;border-radius:999px;background:var(--tag);color:var(--tag-ink);font-size:13px;font-weight:600}
+.card h2{margin:0;font-size:19px;line-height:1.25;font-weight:600;letter-spacing:-.005em}
+.card p{margin:0;color:var(--ink-2);font-size:15px}
+.go{margin-top:auto;padding-top:4px;font-size:14.5px;font-weight:600;color:var(--focus)}
+.foot{margin-top:26px;padding-top:14px;border-top:1px solid var(--rule);color:var(--muted);font-size:14px;display:grid;gap:4px;max-width:90ch}
+.foot p{margin:0}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <p class="kicker">Materiale interactive</p>
+    <h1>Dispozitive electronice</h1>
+    <p class="lede">Aplicații care însoțesc cursul universitar „Dispozitive electronice” de Gabriel Bonteanu (Editura Performantica, Iași, 2026). În carte, ele sunt semnalate prin casetele „Material interactiv”, cu coduri QR. Fiecare aplicație rulează direct în browser, pe calculator sau pe telefon.</p>
+  </header>
+  <main>
+    <ul class="list">
+      <li><a class="card" href="p02-laborator-virtual/">
+        <span class="tag">Prelegerea 2</span>
+        <h2>TEC-MOS: laborator virtual</h2>
+        <p>Modificați tensiunile și parametrii modelului și urmăriți simultan structura fizică, caracteristicile statice și modelul de semnal mic ale tranzistorului.</p>
+        <span class="go">Deschide aplicația →</span>
+      </a></li>
+      <li><a class="card" href="p02-canal-psf/">
+        <span class="tag">Prelegerile 2 și 13</span>
+        <h2>TEC-MOS cu canal n indus: canalul și punctul de funcționare</h2>
+        <p>Urmăriți forma canalului indus și deplasarea electronilor în corespondență cu punctul de funcționare din planul caracteristicilor de ieșire, inclusiv pentru circuitul din exemplul de analiză.</p>
+        <span class="go">Deschide aplicația →</span>
+      </a></li>
+      <li><a class="card" href="p02-amplificator-semnal/">
+        <span class="tag">Prelegerile 2 și 3</span>
+        <h2>Amplificatorul elementar cu TEC-MOS: semnal pe caracteristica de transfer</h2>
+        <p>Aplicați un semnal sinusoidal peste componenta continuă de la intrare și observați forma de undă de la ieșire și distorsiunile, pentru diferite puncte statice de funcționare și amplitudini.</p>
+        <span class="go">Deschide aplicația →</span>
+      </a></li>
+      <li><a class="card" href="p04-jonctiunea-pn/">
+        <span class="tag">Prelegerile 4 și 11</span>
+        <h2>Dioda semiconductoare: joncțiunea p-n polarizată</h2>
+        <p>Modificați tensiunea aplicată și urmăriți bariera de potențial, lățimea regiunii de sarcină spațială, distribuțiile purtătorilor și punctul de funcționare pe caracteristica statică a diodei.</p>
+        <span class="go">Deschide aplicația →</span>
+      </a></li>
+      <li><a class="card" href="p05-redresor-filtru-capacitiv/">
+        <span class="tag">Prelegerea 5</span>
+        <h2>Redresorul cu filtru capacitiv</h2>
+        <p>Modificați capacitatea de filtrare, rezistența de sarcină și amplitudinea tensiunii de intrare și urmăriți tensiunea de ieșire, riplul, intervalele de conducție și curentul prin diode, la pornire și în regim permanent, față de valorile de catalog ale diodelor.</p>
+        <span class="go">Deschide aplicația →</span>
+      </a></li>
+      <li><a class="card" href="p06-tbj-fizic/">
+        <span class="tag">Prelegerile 6 și 12</span>
+        <h2>Tranzistorul bipolar npn: funcționarea fizică</h2>
+        <p>Modificați tensiunile pe cele două joncțiuni și urmăriți fluxurile de electroni și goluri, distribuția purtătorilor minoritari în emitor, bază și colector și efectul lor asupra curenților.</p>
+        <span class="go">Deschide aplicația →</span>
+      </a></li>
+    </ul>
+  </main>
+  <footer class="foot">
+    <p>Gabriel Bonteanu, Facultatea de Electronică, Telecomunicații și Tehnologia Informației, Universitatea Tehnică „Gheorghe Asachi” din Iași.</p>
+    <p>Aplicațiile folosesc modele didactice simplificate; ipotezele fiecărui model sunt descrise în subsolul aplicației.</p>
+  </footer>
+</div>
+</body>
+</html>
