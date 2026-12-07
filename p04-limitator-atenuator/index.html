@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Circuite cu diode: limitatorul de tensiune și atenuatorul controlat în curent</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+  --font:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  color-scheme:light;
+  --page:#eceff3;--panel:#ffffff;--panel-2:#f4f6f8;--ink:#1a2130;--ink-2:#3a4354;--muted:#5b6577;--rule:#d7dce3;--rule-2:#bcc4cf;--focus:#3451c6;
+  --fw:#1f8b51;--fw-tint:#e0f2e7;--fw-ink:#146a3c;--rv:#cc3a31;--rv-tint:#fbe4e2;--rv-ink:#9f261f;--eq:#5b6577;--eq-tint:#eef1f5;--eq-ink:#3a4354;
+  --plot-bg:#ffffff;--axis:#283041;--grid:#e3e7ec;
+  --vo:#2f5bd3;--vi:#7b8494;--id:#cc3a31;--il:#1f8b51;--cond:#fdf1d8;--wire:#212938;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  color-scheme:dark;
+  --page:#11141a;--panel:#181c24;--panel-2:#1f242d;--ink:#e6e9ef;--ink-2:#c3c9d4;--muted:#98a2b3;--rule:#2b313c;--rule-2:#3d4553;--focus:#8ea2ff;
+  --fw:#3cc47c;--fw-tint:#18301f;--fw-ink:#86e3b0;--rv:#ff6a5f;--rv-tint:#3b2020;--rv-ink:#ffa39c;--eq:#98a2b3;--eq-tint:#232833;--eq-ink:#c3c9d4;
+  --plot-bg:#141820;--axis:#c3cad6;--grid:#262c37;
+  --vo:#7d9bff;--vi:#8791a2;--id:#ff6a5f;--il:#3cc47c;--cond:#33301f;--wire:#c8cfda;
+}}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --page:#11141a;--panel:#181c24;--panel-2:#1f242d;--ink:#e6e9ef;--ink-2:#c3c9d4;--muted:#98a2b3;--rule:#2b313c;--rule-2:#3d4553;--focus:#8ea2ff;
+  --fw:#3cc47c;--fw-tint:#18301f;--fw-ink:#86e3b0;--rv:#ff6a5f;--rv-tint:#3b2020;--rv-ink:#ffa39c;--eq:#98a2b3;--eq-tint:#232833;--eq-ink:#c3c9d4;
+  --plot-bg:#141820;--axis:#c3cad6;--grid:#262c37;
+  --vo:#7d9bff;--vi:#8791a2;--id:#ff6a5f;--il:#3cc47c;--cond:#33301f;--wire:#c8cfda;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--page);color:var(--ink);font:400 15px/1.45 var(--font);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+sub,sup{font-size:.72em;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.26em}sup{top:-.45em}
+.app{max-width:1720px;margin:0 auto;padding:14px clamp(10px,1.6vw,22px) 20px}
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 28px;margin-bottom:12px}
+h1{margin:0;font-size:clamp(22px,2.1vw,30px);line-height:1.12;font-weight:600;letter-spacing:-.012em}
+.lede{margin:5px 0 0;color:var(--muted);max-width:86ch}
+.params{margin:0;padding:6px 12px;border:1px solid var(--rule-2);border-radius:8px;background:var(--panel);font-weight:500;color:var(--ink-2);white-space:nowrap}
+.grid{display:grid;gap:14px;grid-template-columns:minmax(0,1fr) minmax(340px,430px);align-items:start}
+@media (min-width:1061px){.side{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow-y:auto}}
+.pane{background:var(--panel);border:1px solid var(--rule);border-radius:10px;min-width:0}
+.bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;padding:10px 14px 6px}
+h2{margin:0;font-size:16px;font-weight:600;line-height:1.3}
+h3{margin:0 0 7px;font-size:14px;font-weight:600;color:var(--ink-2)}
+.anim,.tools{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.tools{padding:8px 14px 12px}
+.cv{position:relative}.cv canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y}
+.stagecv{aspect-ratio:1.75/1;margin:0 6px}
+.sch{display:block;width:min(100%,600px);height:auto;margin:2px auto 0;padding:0 10px}
+.sch .w{stroke:var(--wire);stroke-width:1.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.sch .f{fill:var(--wire);stroke:none}
+.sch text{fill:var(--ink);font:500 13px var(--font)}
+.sch .ar{stroke:var(--muted);stroke-width:1.3;fill:none}.sch .arh{fill:var(--muted)}
+.sch .d .w{stroke:var(--wire)}.sch .d.on .w{stroke:var(--id);stroke-width:2.4}.sch .d.on .tri{fill:var(--id)}
+.sch .tri{fill:var(--panel)}
+.btn{appearance:none;font:inherit;font-size:13.5px;font-weight:500;line-height:1.2;color:var(--ink);background:var(--panel);border:1px solid var(--rule-2);border-radius:6px;padding:6px 11px;cursor:pointer;white-space:nowrap}
+.btn:hover{background:var(--panel-2)}
+.btn[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--panel)}
+.seg{display:inline-flex}.seg .btn{border-radius:0;margin-left:-1px}.seg .btn:first-child{border-radius:6px 0 0 6px;margin-left:0}.seg .btn:last-child{border-radius:0 6px 6px 0}
+:focus-visible{outline:2.5px solid var(--focus);outline-offset:2px}
+.side{display:flex;flex-direction:column}
+.side>*{padding:10px 16px;border-top:1px solid var(--rule)}
+.side>:first-child{border-top:0}
+[data-st="fw"]{--st:var(--fw);--st-tint:var(--fw-tint);--st-ink:var(--fw-ink)}
+[data-st="rv"]{--st:var(--rv);--st-tint:var(--rv-tint);--st-ink:var(--rv-ink)}
+[data-st="eq"]{--st:var(--eq);--st-tint:var(--eq-tint);--st-ink:var(--eq-ink)}
+.status{display:flex;align-items:center;gap:10px;padding:11px 16px!important;font-weight:600;font-size:15.5px;line-height:1.3;color:var(--st-ink);background:var(--st-tint);border-radius:10px 10px 0 0}
+.status i{flex:none;width:14px;height:14px;border-radius:50%;background:var(--st)}
+.src-head{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.src-name{display:flex;flex-direction:column;margin-right:auto;line-height:1.2}
+.src-name b{font-size:17px;font-weight:600}.src-name span{font-size:12.5px;color:var(--muted)}
+.src-ctl{display:flex;align-items:center;gap:8px;margin-left:auto}
+.src-val{font-size:22px;font-weight:600;min-width:5.6em;text-align:right;letter-spacing:-.01em}
+.src-val small{font-size:14px;font-weight:500;color:var(--muted);margin-left:4px}
+.src-val.sm{font-size:18px;min-width:5em}
+.step{width:32px;height:32px;padding:0;font-size:19px;display:inline-grid;place-items:center}
+.src+.src{margin-top:6px}
+.slider{position:relative;padding:8px 0 20px}
+.ticks{position:absolute;left:0;right:0;bottom:0;height:16px;font-size:11.5px;color:var(--muted)}
+.ticks span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+input[type=range]{-webkit-appearance:none;appearance:none;display:block;width:100%;height:12px;border-radius:6px;background:var(--rule-2);margin:0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:12px;background:transparent;border-radius:6px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;box-sizing:border-box;width:22px;height:22px;margin-top:-5px;border-radius:50%;background:var(--panel);border:3px solid var(--ink)}
+input[type=range]::-moz-range-track{height:12px;background:transparent;border:0}
+input[type=range]::-moz-range-thumb{box-sizing:border-box;width:22px;height:22px;border-radius:50%;background:var(--panel);border:3px solid var(--ink)}
+.keys{display:flex;flex-wrap:wrap;gap:2px 22px}
+.num{display:flex;align-items:baseline;gap:6px}
+.num .k{font-size:15px;font-weight:600;color:var(--ink-2)}.num .v{font-size:26px;font-weight:600;letter-spacing:-.01em}.num .u{font-size:14px;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips .btn{border-radius:999px;padding:5px 12px}
+.calc{display:grid;gap:7px;font-size:14px}
+.calc .g b{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:1px}
+.calc .f{color:var(--ink)}
+.note{margin:8px 0 0;font-size:14px;color:var(--ink-2)}
+.lim{display:grid;gap:8px;font-size:14px}
+.lim .row{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:baseline}
+.lim .row b{font-weight:600}.lim .row span{color:var(--muted)}
+.lim .val{font-weight:600;color:var(--st-ink)}
+.meter{grid-column:1/-1;height:8px;border-radius:4px;background:var(--panel-2);border:1px solid var(--rule);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--st);border-radius:3px}
+.foot{margin-top:12px;color:var(--muted);font-size:13px;display:grid;gap:4px;max-width:125ch}
+.foot p{margin:0}
+kbd{font:inherit;font-size:12px;border:1px solid var(--rule-2);border-bottom-width:2px;border-radius:4px;padding:0 5px;background:var(--panel)}
+@media (max-width:1060px){.grid{grid-template-columns:minmax(0,1fr)}.stagecv{aspect-ratio:1.45/1}}
+@media (max-width:560px){.stagecv{aspect-ratio:.95/1;margin:0}.params{white-space:normal}}
+.cv2{aspect-ratio:1.5/1}
+.keys .num.main .v{color:var(--st-ink)}
+.status small{display:block;font-weight:400;font-size:13px;color:var(--ink-2)}
+[data-st="wa"]{--st:#b07800;--st-tint:#fdf0d8;--st-ink:#7a5300}
+[data-st="bl"]{--st:#2a479c;--st-tint:#e6ecfa;--st-ink:#2a479c}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) [data-st="wa"]{--st:#f3c56b;--st-tint:#3a2f17;--st-ink:#f3c56b}:root:not([data-theme="light"]) [data-st="bl"]{--st:#a9c4ff;--st-tint:#1d2740;--st-ink:#a9c4ff}}
+.sch svg{display:block;width:100%;height:auto}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px}
+@media (max-width:560px){.two{grid-template-columns:1fr}}
+
+.stagecv.wide{aspect-ratio:1.9/1}.stagecv.tall{aspect-ratio:1.55/1}
+@media (max-width:1060px){.stagecv.wide{aspect-ratio:1.5/1}.stagecv.tall{aspect-ratio:1.3/1}}
+@media (max-width:560px){.stagecv.wide,.stagecv.tall{aspect-ratio:.68/1}}
+[hidden]{display:none!important}
+.chips .btn{white-space:normal;text-align:left;max-width:100%}
+.struct{display:flex;flex-wrap:wrap;gap:6px 28px;align-items:center;justify-content:center;padding:0 14px}
+.struct .sch{flex:0 1 300px;min-width:240px}
+.struct .expl{flex:1 1 280px;max-width:380px;font-size:14px;line-height:1.5;color:var(--ink)}
+.struct .expl p{margin:0 0 6px}.struct .expl .lg{color:var(--muted);font-size:13px;margin-top:10px}
+.struct .expl .lg i{display:inline-block;width:13px;height:13px;border:1.2px dashed var(--muted);background:var(--panel);vertical-align:-2px;margin-right:7px}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div>
+      <h1>Circuite cu diode: limitatorul și atenuatorul</h1>
+      <p class="lede" id="lede"></p>
+    </div>
+    <p class="params" id="params"></p>
+  </header>
+  <main class="grid">
+    <section class="pane" aria-label="Schema, caracteristica și formele de undă">
+      <div class="bar">
+        <h2 id="paneTitle"></h2>
+        <div class="anim"><div class="seg" role="group" aria-label="Circuitul" id="segMode"></div></div>
+      </div>
+      <svg class="sch" id="sch" viewBox="0 0 670 160" style="width:min(100%,680px)" role="img" aria-label="Schema circuitului"></svg>
+      <div class="cv stagecv wide"><canvas id="cv" role="img" aria-label="În stânga, caracteristica circuitului; în dreapta, formele de undă ale tensiunilor de intrare și de ieșire"></canvas></div>
+    </section>
+    <aside class="pane side" aria-label="Comenzi și rezultate">
+      <div class="status" id="status" data-st="fw"><i></i><span id="statusTxt"></span></div>
+      <div class="keys" id="keys"></div>
+      <div id="srcLim"></div><div id="srcAtt"></div>
+      <div><h3>Scenarii</h3><div class="chips" id="chipsLim"></div><div class="chips" id="chipsAtt"></div></div>
+      <div><h3>Mărimi și relații din curs</h3><div class="calc" id="calc"></div><p class="note" id="note"></p></div>
+      <div id="auxLim"><h3>Modelul diodelor</h3><div class="seg" role="group" aria-label="Modelul diodelor" id="segD"></div></div>
+    </aside>
+  </main>
+  <footer class="foot">
+    <p>Taste: <kbd>←</kbd> <kbd>→</kbd> modifică amplitudinea (limitator) sau curentul de control (atenuator).</p>
+    <p>Limitatorul este analizat cu modele liniare pe porțiuni, în regim cvasistaționar, ca în secțiunea 4.2. Atenuatorul este analizat la semnal mic, în bandă, ca în secțiunea 4.4: C<sub>1</sub> și C<sub>2</sub> sunt scurtcircuite, iar fiecare diodă se înlocuiește cu r<sub>d</sub> = V<sub>T</sub>/I<sub>D</sub>.</p>
+    <p><a href="../" style="color:inherit">Dispozitive electronice: toate materialele interactive</a></p>
+  </footer>
+</div>
+<script>
+(function () {
+'use strict';
+/* ---------- utilitare comune ---------- */
+const $ = s => document.querySelector(s);
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function fmt(v, d = 2) { if (!isFinite(v)) return '–'; return (Math.abs(v) < 0.5 * Math.pow(10, -d) ? 0 : v).toFixed(d).replace('-', '−'); }
+const sig3 = v => { const a = Math.abs(v); return fmt(v, a >= 100 ? 0 : a >= 10 ? 1 : 2); };
+function eng(v, unit) {                                   // 0.0000832 A -> "83.2 µA"
+  const a = Math.abs(v); if (!isFinite(v)) return '–'; if (a < 1e-21) return '0 ' + unit;
+  for (const [m, p] of [[1e9, 'G'], [1e6, 'M'], [1e3, 'k'], [1, ''], [1e-3, 'm'], [1e-6, 'µ'], [1e-9, 'n'], [1e-12, 'p'], [1e-15, 'f'], [1e-18, 'a']])
+    if (a >= m * 0.9995) return sig3(v / m) + ' ' + p + unit;
+  return sig3(v / 1e-18) + ' a' + unit;
+}
+function sci(x, d = 2) { if (!(x > 0)) return '0'; const e = Math.floor(Math.log10(x)), m = x / Math.pow(10, e); return (m >= 9.995 ? '10' : fmt(m, d)) + '·10^{' + String(e).replace('-', '−') + '}'; }
+const Hm = s => s.replace(/_\{([^}]*)\}/g, '<sub>$1</sub>').replace(/\^\{([^}]*)\}/g, '<sup>$1</sup>');
+const SER = [1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 8];
+const serVal = (i, e0) => SER[((i % 10) + 10) % 10] * Math.pow(10, e0 + Math.floor(i / 10));   // serie de valori pe decade
+
+/* ---------- comenzi: cursor cu butoane ±, grupuri de butoane ---------- */
+const UI = {};
+function addSlider(host, id, o) {      // o: name, hint, min, max, step, ticks [[v,label]], small, show(v) -> [text, unit], get(), set(v)
+  const el = document.createElement('div'); el.className = 'src'; el.id = 'src_' + id;
+  el.innerHTML = `<div class="src-head"><label class="src-name" for="s_${id}"><b>${Hm(o.name)}</b><span>${Hm(o.hint || '')}</span></label>` +
+    `<span class="src-ctl"><button class="btn step" data-d="-1" aria-label="Scade">−</button><output class="src-val${o.small ? ' sm' : ''}"></output>` +
+    `<button class="btn step" data-d="1" aria-label="Crește">+</button></span></div>` +
+    `<div class="slider"><input type="range" id="s_${id}" min="${o.min}" max="${o.max}" step="${o.step}"><div class="ticks"></div></div>`;
+  $(host).appendChild(el);
+  const pos = v => `calc(11px + (100% - 22px) * ${((v - o.min) / (o.max - o.min)).toFixed(4)})`;
+  const tk = o.ticks || [];
+  el.querySelector('.ticks').innerHTML = tk.map(([v, l], i) => i === tk.length - 1 ? `<span style="right:0;transform:none">${l}</span>` : i === 0 && String(l).replace(/<[^>]+>/g, '').length > 4 ? `<span style="left:0;transform:none">${l}</span>` : `<span style="left:${pos(v)}">${l}</span>`).join('');
+  const inp = el.querySelector('input'), out = el.querySelector('output');
+  const dec = (String(o.step).split('.')[1] || '').length;
+  inp.addEventListener('input', () => { o.set(+inp.value); update(); });
+  el.querySelectorAll('.step').forEach(b => b.addEventListener('click', () => { o.set(clamp(+(o.get() + o.step * b.dataset.d).toFixed(dec + 2), o.min, o.max)); update(); }));
+  UI[id] = { el, sync() { inp.value = o.get(); const s = o.show(o.get()); out.innerHTML = `${s[0]}<small>${s[1] || ''}</small>`; } };
+}
+function addSeg(host, items, get, set) {    // items: [[cheie, etichetă]]
+  const h = $(host); h.innerHTML = items.map(([k, l]) => `<button class="btn" data-k="${k}">${Hm(l)}</button>`).join('');
+  h.querySelectorAll('.btn').forEach(b => b.addEventListener('click', () => { set(b.dataset.k); update(); }));
+  UI['seg_' + host] = { sync() { h.querySelectorAll('.btn').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.k === String(get())))); } };
+}
+function addChips(host, items) {            // items: [[etichetă, funcție]]
+  const h = $(host); h.innerHTML = items.map((s, i) => `<button class="btn" data-i="${i}">${Hm(s[0])}</button>`).join('');
+  h.querySelectorAll('.btn').forEach(b => b.addEventListener('click', () => { items[+b.dataset.i][1](); update(); }));
+}
+function addToggle(sel, get, set) { const b = $(sel); b.addEventListener('click', () => { set(!get()); update(); }); UI['tg_' + sel] = { sync() { b.setAttribute('aria-pressed', String(!!get())); } }; }
+const syncUI = () => { for (const k in UI) UI[k].sync(); };
+function setStatus(st, html) { $('#status').dataset.st = st; $('#statusTxt').innerHTML = html; const k = $('#keys'); if (k) k.dataset.st = st; }
+const calcRow = (t, f) => `<div class="g"><b>${Hm(t)}</b><span class="f">${Hm(f)}</span></div>`;
+
+/* ---------- desen pe canvas ---------- */
+const FONT = '"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif';
+function canvasCtx(cv) {
+  const dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
+  if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+  const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H); return { c, W, H };
+}
+function rich(c, str, x, y, o) {            // text cu indici: 'V_{CE}', 'cm^{−3}'
+  o = o || {}; const sz = o.size || 12.5, wt = o.weight || 400;
+  const parts = []; str.replace(/([^_^]+)|_\{([^}]*)\}|\^\{([^}]*)\}|([_^])/g, (m, a, b, d, e) => { parts.push(a !== undefined ? [a, 0] : b !== undefined ? [b, 1] : d !== undefined ? [d, 2] : [e, 0]); return ''; });
+  const fN = `${wt} ${sz}px ${FONT}`, fS = `${wt} ${(sz * 0.74).toFixed(1)}px ${FONT}`; let w = 0; const ws = [];
+  for (const p of parts) { c.font = p[1] ? fS : fN; const m = c.measureText(p[0]).width; ws.push(m); w += m; }
+  let cx = o.align === 'center' ? x - w / 2 : o.align === 'right' ? x - w : x;
+  c.save(); c.textAlign = 'left'; c.textBaseline = o.base || 'alphabetic';
+  if (o.bg) { c.globalAlpha = 0.85; c.fillStyle = o.bg; c.fillRect(cx - 3, y - sz * 0.95, w + 6, sz * 1.35); c.globalAlpha = 1; }
+  c.fillStyle = o.color || css('--ink');
+  parts.forEach((p, i) => { c.font = p[1] ? fS : fN; c.fillText(p[0], cx, y + (p[1] === 1 ? sz * 0.26 : p[1] === 2 ? -sz * 0.42 : 0)); cx += ws[i]; });
+  c.restore(); return w;
+}
+function niceStep(range, n) { const raw = range / n, mag = Math.pow(10, Math.floor(Math.log10(raw))), r = raw / mag; return (r < 1.5 ? 1 : r < 3.5 ? 2 : r < 7.5 ? 5 : 10) * mag; }
+function niceMax(v) { const e = Math.pow(10, Math.floor(Math.log10(v))), m = v / e; for (const k of [1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10]) if (m <= k * 1.0001) return k * e; return 10 * e; }
+class Axes {                                 // un grafic într-un dreptunghi al canvasului
+  constructor(c, x, y, w, h, xr, yr, o) { Object.assign(this, { c, x, y, w, h, xr, yr }, o || {}); }
+  X(v) { const [a, b] = this.xr; return this.x + (this.xlog ? Math.log(v / a) / Math.log(b / a) : (v - a) / (b - a)) * this.w; }
+  Y(v) { const [a, b] = this.yr; return this.y + this.h - (this.ylog ? Math.log(v / a) / Math.log(b / a) : (v - a) / (b - a)) * this.h; }
+  xInv(px) { const [a, b] = this.xr, f = (px - this.x) / this.w; return this.xlog ? a * Math.pow(b / a, f) : a + f * (b - a); }
+  yInv(py) { const [a, b] = this.yr, f = (this.y + this.h - py) / this.h; return this.ylog ? a * Math.pow(b / a, f) : a + f * (b - a); }
+  bg() { this.c.fillStyle = css('--plot-bg'); this.c.fillRect(this.x, this.y, this.w, this.h); return this; }
+  band(x0, x1, col, y0, y1) { const c = this.c, a = clamp(this.X(x0), this.x, this.x + this.w), b = clamp(this.X(x1), this.x, this.x + this.w);
+    const t = y1 === undefined ? this.y : clamp(this.Y(y1), this.y, this.y + this.h), u = y0 === undefined ? this.y + this.h : clamp(this.Y(y0), this.y, this.y + this.h);
+    c.fillStyle = col; c.fillRect(a, t, b - a, u - t); return this; }
+  ticks(xt, yt, o) {                         // xt, yt: liste de valori sau [valoare, etichetă]
+    o = o || {}; const c = this.c; c.save(); c.lineWidth = 1; c.font = `400 11.5px ${FONT}`;
+    for (const t of xt || []) { const v = Array.isArray(t) ? t[0] : t, l = Array.isArray(t) ? t[1] : (o.xf ? o.xf(v) : String(+v.toPrecision(4))), px = Math.round(this.X(v)) + 0.5;
+      c.strokeStyle = css('--grid'); c.beginPath(); c.moveTo(px, this.y); c.lineTo(px, this.y + this.h); c.stroke();
+      c.fillStyle = css('--muted'); c.textAlign = 'center'; c.textBaseline = 'top'; c.fillText(l, px, this.y + this.h + 5); }
+    for (const t of yt || []) { const v = Array.isArray(t) ? t[0] : t, l = Array.isArray(t) ? t[1] : (o.yf ? o.yf(v) : String(+v.toPrecision(4))), py = Math.round(this.Y(v)) + 0.5;
+      c.strokeStyle = css('--grid'); c.beginPath(); c.moveTo(this.x, py); c.lineTo(this.x + this.w, py); c.stroke();
+      c.fillStyle = css('--muted'); c.textAlign = 'right'; c.textBaseline = 'middle'; c.fillText(l, this.x - 6, py); }
+    c.strokeStyle = css('--axis'); c.beginPath(); c.moveTo(this.x + 0.5, this.y); c.lineTo(this.x + 0.5, this.y + this.h + 0.5); c.lineTo(this.x + this.w, this.y + this.h + 0.5); c.stroke(); c.restore();
+    if (o.xlabel) rich(c, o.xlabel, this.x + this.w, this.y + this.h + 32, { align: 'right', weight: 500, color: css('--ink-2') });
+    if (o.ylabel) rich(c, o.ylabel, this.x + 2, this.y - 7, { weight: 500, color: css('--ink-2') });
+    if (o.title) rich(c, o.title, this.x + this.w, this.y - 7, { align: 'right', weight: 600, size: 13 });
+    return this; }
+  autoTicks(nx, ny, o) { const st = (r, n) => { const s = niceStep(r[1] - r[0], n), out = []; for (let v = Math.ceil(r[0] / s - 1e-9) * s; v <= r[1] + 1e-9; v += s) out.push(+v.toPrecision(10)); return out; };
+    return this.ticks(nx ? st(this.xr, nx) : [], ny ? st(this.yr, ny) : [], o); }
+  path(pts, col, lw, dash, fill) { const c = this.c; c.save(); c.beginPath(); c.rect(this.x, this.y - 1, this.w + 1, this.h + 2); c.clip(); c.beginPath();
+    pts.forEach((p, i) => { const px = this.X(p[0]), py = this.Y(p[1]); i ? c.lineTo(px, py) : c.moveTo(px, py); });
+    if (fill) { c.fillStyle = fill; c.fill(); } if (col) { c.strokeStyle = col; c.lineWidth = lw || 2; c.lineJoin = 'round'; c.setLineDash(dash || []); c.stroke(); } c.restore(); return this; }
+  fn(f, col, lw, dash, n) { const pts = [], [a, b] = this.xr; n = n || 240; for (let i = 0; i <= n; i++) { const v = this.xlog ? a * Math.pow(b / a, i / n) : a + (b - a) * i / n; pts.push([v, f(v)]); } return this.path(pts, col, lw, dash); }
+  seg(x1, y1, x2, y2, col, lw, dash) { return this.path([[x1, y1], [x2, y2]], col, lw || 1.2, dash); }
+  dot(x, y, col, r, ring) { const c = this.c; c.beginPath(); c.arc(this.X(x), this.Y(y), r || 5, 0, 7); c.fillStyle = col; c.fill(); if (ring !== false) { c.lineWidth = 2; c.strokeStyle = css('--plot-bg'); c.stroke(); } return this; }
+  label(str, x, y, o) { o = o || {}; rich(this.c, str, this.X(x) + (o.dx || 0), this.Y(y) + (o.dy || 0), Object.assign({ bg: css('--plot-bg') }, o)); return this; }
+}
+function layout2(W, H, o) {                  // două grafice alăturate (sau suprapuse pe ecran îngust)
+  o = o || {}; const mL = 50, mR = 14, mT = 24, mB = 40, gap = 58, narrow = W < 560;
+  if (narrow) { const h = (H - 2 * mT - 2 * mB) / 2; return [{ x: mL, y: mT, w: W - mL - mR, h }, { x: mL, y: mT + h + mB + mT, w: W - mL - mR, h }]; }
+  const f = o.f || 0.5, w = W - mL - mR - gap; return [{ x: mL, y: mT, w: w * f, h: H - mT - mB }, { x: mL + w * f + gap, y: mT, w: w * (1 - f), h: H - mT - mB }];
+}
+function onResize(cv, fnc) { new ResizeObserver(fnc).observe(cv); if (window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListener('change', fnc); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fnc); }
+
+/* ---------- elemente de schemă (SVG, în clasa .sch) ---------- */
+const sv = {
+  w: pts => `<path class="w" d="M ${pts.map(p => p.join(',')).join(' L ')}"/>`,
+  dot: (x, y) => `<circle class="f" cx="${x}" cy="${y}" r="3"/>`,
+  term: (x, y) => `<circle class="w" cx="${x}" cy="${y}" r="3.5" style="fill:var(--panel)"/>`,
+  t: (x, y, s, a, cls) => `<text x="${x}" y="${y}" text-anchor="${a || 'start'}"${cls ? ` class="${cls}"` : ''}>${s.replace(/_\{([^}]*)\}/g, '<tspan font-size="10" dy="3">$1</tspan><tspan dy="-3">​</tspan>')}</text>`,
+  rv: (x, y, lab, left) => `<path class="w" d="M ${x},${y - 22} l 0,4 l -7,3 l 14,6 l -14,6 l 14,6 l -14,6 l 7,3 l 0,4"/>` + (lab ? sv.t(x + (left ? -12 : 12), y + 4, lab, left ? 'end' : 'start') : ''),
+  rh: (x, y, lab) => `<path class="w" d="M ${x - 22},${y} l 4,0 l 3,-7 l 6,14 l 6,-14 l 6,14 l 6,-14 l 3,7 l 4,0"/>` + (lab ? sv.t(x, y - 12, lab, 'middle') : ''),
+  gnd: (x, y) => `<path class="w" d="M ${x},${y} l 0,8 M ${x - 10},${y + 8} l 20,0 M ${x - 6},${y + 12} l 12,0 M ${x - 2},${y + 16} l 4,0"/>`,
+  npn: (x, y) => `<path class="w" d="M ${x - 20},${y} L ${x},${y} M ${x},${y - 13} L ${x},${y + 13} M ${x},${y - 6} L ${x + 16},${y - 18} M ${x},${y + 6} L ${x + 16},${y + 18}"/><path class="f" d="M ${x + 16},${y + 18} l -9.5,-2.5 l 4.5,-6 Z"/>`,
+  vdc: (x, y, lab, left, flip) => `<path class="w" d="M ${x},${y - 20} L ${x},${y - 4} M ${x - (flip ? 5 : 10)},${y - 4} l ${flip ? 10 : 20},0 M ${x - (flip ? 10 : 5)},${y + 4} l ${flip ? 20 : 10},0 M ${x},${y + 4} L ${x},${y + 20}"/>` + (lab ? sv.t(x + (left ? -15 : 15), y + 4, lab, left ? 'end' : 'start') : ''),
+  vac: (x, y, lab, left) => `<circle class="w" cx="${x}" cy="${y}" r="13"/><path class="w" d="M ${x - 8},${y} q 4,-8 8,0 q 4,8 8,0 M ${x},${y - 20} l 0,7 M ${x},${y + 13} l 0,7"/>` + (lab ? sv.t(x + (left ? -18 : 18), y + 4, lab, left ? 'end' : 'start') : ''),
+};
+
+/* ---------- model ---------- */
+const VT = 25, R2 = 1000;                                                    // mV, Ω
+const S = { mode: 'lim', vim: 10, v1: 6, v2: 9, ud: 0, ph: 60, ii: 20, rli: 14, vgm: 5 };
+const lim = () => { const hi = S.v1 + S.ud, lo = -(S.v2 + S.ud); return { hi, lo, f: v => clamp(v, lo, hi) }; };
+const Ictl = () => serVal(S.ii, -2), RL = () => serVal(S.rli, 0);            // mA, Ω
+function att(i) {
+  i = i === undefined ? Ictl() : i; const rd = 2 * VT / i, rp = RL() * R2 / (RL() + R2), a = rp / (2 * rd + rp);
+  return { i, rd, rp, a, ap: 1 / (1 + 4 * VT / (i * RL())), vdm: S.vgm * rd / (2 * rd + rp) };
+}
+const xf = v => String(+v.toPrecision(4)).replace('-', '−'), V = (v, d) => fmt(v, d === undefined ? 1 : d) + ' V';
+
+/* ---------- comenzi ---------- */
+function buildControls() {
+  addSeg('#segMode', [['lim', 'Limitatorul'], ['att', 'Atenuatorul']], () => S.mode, v => S.mode = v);
+  addSeg('#segD', [['0', 'diode ideale'], ['0.6', 'cu U_{D} = 0.6 V']], () => S.ud, v => S.ud = +v);
+  const vt = [[0, '0'], [3, '3'], [6, '6'], [9, '9'], [12, '12 V']];
+  addSlider('#srcLim', 'vim', { name: 'V_{im}', hint: 'amplitudinea tensiunii de intrare', min: 0, max: 15, step: 0.5, ticks: [[0, '0'], [5, '5'], [10, '10'], [15, '15 V']], show: v => [fmt(v, 1), 'V'], get: () => S.vim, set: v => S.vim = v });
+  addSlider('#srcLim', 'v1', { name: 'V_{1}', hint: 'sursa din ramura lui D_{1}: limita superioară', min: 0, max: 12, step: 0.5, small: true, ticks: vt, show: v => [fmt(v, 1), 'V'], get: () => S.v1, set: v => S.v1 = v });
+  addSlider('#srcLim', 'v2', { name: 'V_{2}', hint: 'sursa din ramura lui D_{2}: limita inferioară', min: 0, max: 12, step: 0.5, small: true, ticks: vt, show: v => [fmt(v, 1), 'V'], get: () => S.v2, set: v => S.v2 = v });
+  addSlider('#srcLim', 'ph', { name: 'ωt', hint: 'momentul reprezentat pe grafice', min: 0, max: 360, step: 5, small: true, ticks: [[0, '0'], [90, '90'], [180, '180'], [270, '270'], [360, '360°']], show: v => [String(v), '°'], get: () => S.ph, set: v => S.ph = v });
+  addSlider('#srcAtt', 'ii', { name: 'I', hint: 'curentul continuu de control', min: 0, max: 40, step: 1, ticks: [[0, '0.01'], [10, '0.1'], [20, '1'], [30, '10'], [40, '100 mA']], show: () => eng(Ictl() * 1e-3, 'A').split(' '), get: () => S.ii, set: v => S.ii = v });
+  addSlider('#srcAtt', 'rl', { name: 'R_{L}', hint: 'rezistența de sarcină', min: 0, max: 40, step: 1, small: true, ticks: [[0, '1 Ω'], [10, '10'], [20, '100'], [30, '1k'], [40, '10 kΩ']], show: () => eng(RL(), 'Ω').split(' '), get: () => S.rli, set: v => S.rli = v });
+  addSlider('#srcAtt', 'vgm', { name: 'V_{gm}', hint: 'amplitudinea tensiunii generatorului', min: 1, max: 50, step: 1, small: true, ticks: [[1, '1'], [10, '10'], [25, '25'], [50, '50 mV']], show: v => [String(v), 'mV'], get: () => S.vgm, set: v => S.vgm = v });
+  addChips('#chipsLim', [['Exemplul din curs: V_{1} = 6 V, V_{2} = 9 V, V_{im} = 10 V', () => Object.assign(S, { v1: 6, v2: 9, vim: 10, ud: 0 })], ['Circuit transparent: V_{im} = 5 V', () => { S.vim = 5; }], ['Limitare simetrică: V_{1} = V_{2} = 4 V', () => { S.v1 = 4; S.v2 = 4; }],
+    ['Protecția unei intrări: V_{1} = 5 V, V_{2} = 0, cu U_{D}', () => Object.assign(S, { v1: 5, v2: 0, ud: 0.6, vim: 10 })]]);
+  addChips('#chipsAtt', [['I = 0.1 mA', () => { S.ii = 10; }], ['I = 1 mA', () => { S.ii = 20; }], ['I = 10 mA', () => { S.ii = 30; }], ['Exemplul din curs: R_{L} = 25 Ω', () => { S.rli = 14; }], ['R_{L} = 1 kΩ', () => { S.rli = 30; }]]);
+}
+
+/* ---------- schemele ---------- */
+const dv = (x, y, down, on) => `<g style="stroke:${on ? 'var(--fw)' : 'currentColor'}"><path class="w" style="stroke:inherit" d="${down ? `M ${x - 8},${y - 7} L ${x + 8},${y - 7} L ${x},${y + 7} Z M ${x - 8},${y + 7} L ${x + 8},${y + 7}` : `M ${x - 8},${y + 7} L ${x + 8},${y + 7} L ${x},${y - 7} Z M ${x - 8},${y - 7} L ${x + 8},${y - 7}`}"/></g>`;
+const dh = (x, y, right) => `<path class="w" d="${right ? `M ${x - 7},${y - 8} L ${x - 7},${y + 8} L ${x + 7},${y} Z M ${x + 7},${y - 8} L ${x + 7},${y + 8}` : `M ${x + 7},${y - 8} L ${x + 7},${y + 8} L ${x - 7},${y} Z M ${x - 7},${y - 8} L ${x - 7},${y + 8}`}"/>`;
+const cap = (x, y, lab) => `<path class="w" d="M ${x - 4},${y - 12} l 0,24 M ${x + 4},${y - 12} l 0,24"/>` + sv.t(x, y - 18, lab, 'middle');
+function drawSch() {
+  let s = '';
+  if (S.mode === 'lim') {
+    const L = lim(), vin = S.vim * Math.sin(S.ph * Math.PI / 180), on1 = vin > L.hi, on2 = vin < L.lo, y = 36, yb = 140;
+    s += sv.vac(120, 90, 'v_{IN} = ' + V(vin), true) + sv.w([[120, 70], [120, y], [198, y]]) + sv.rh(220, y, 'R') + sv.w([[242, y], [520, y]]) + sv.w([[120, 110], [120, yb]]) + sv.gnd(120, yb);
+    s += sv.dot(330, y) + sv.w([[330, y], [330, 55]]) + dv(330, 62, true, on1) + sv.w([[330, 69], [330, 86]]) + sv.vdc(330, 106, 'V_{1} = ' + V(S.v1)) + sv.w([[330, 126], [330, yb]]) + sv.gnd(330, yb) + sv.t(344, 66, 'D_{1}: ' + (on1 ? 'conduce' : 'blocată'), 'start', on1 ? 'on' : '');
+    s += sv.dot(450, y) + sv.w([[450, y], [450, 55]]) + dv(450, 62, false, on2) + sv.w([[450, 69], [450, 86]]) + sv.vdc(450, 106, 'V_{2} = ' + V(S.v2), false, true) + sv.w([[450, 126], [450, yb]]) + sv.gnd(450, yb) + sv.t(464, 66, 'D_{2}: ' + (on2 ? 'conduce' : 'blocată'), 'start', on2 ? 'on' : '');
+    s += sv.term(524, y) + sv.t(538, y + 5, 'v_{O} = ' + V(L.f(vin)));
+  } else {
+    const r = att(), y = 100, yb = 156, O = v => eng(v, 'Ω');
+    s += sv.vac(40, 128, 'v_{g}') + sv.w([[40, 108], [40, y], [86, y]]) + cap(90, y, 'C_{1}') + sv.w([[94, y], [193, y]]) + sv.w([[40, 148], [40, yb]]) + sv.gnd(40, yb);
+    s += sv.dot(150, y) + sv.w([[150, y], [150, 110]]) + sv.rv(150, 132, 'R_{1}') + sv.gnd(150, 154) + dh(200, y, false) + sv.w([[207, y], [303, y]]) + sv.t(200, y - 16, 'r_{d1} = ' + O(r.rd), 'middle');
+    s += sv.dot(255, y) + sv.w([[255, y], [255, 59]]) + `<circle class="w" cx="255" cy="46" r="13"/><path class="w" d="M 255,38 l 0,15 M 251,48 l 4,6 l 4,-6"/>` + sv.w([[255, 33], [255, 18]]) + sv.term(255, 14) + sv.t(266, 18, '+V_{AA}') + sv.t(276, 50, 'I = ' + eng(r.i * 1e-3, 'A'));
+    s += dh(310, y, true) + sv.w([[317, y], [416, y]]) + sv.t(318, y - 16, 'r_{d2} = ' + O(r.rd), 'middle') + sv.dot(370, y) + sv.w([[370, y], [370, 110]]) + sv.rv(370, 132, 'R_{2} = 1 kΩ') + sv.gnd(370, 154);
+    s += cap(420, y, 'C_{2}') + sv.w([[424, y], [520, y], [520, 110]]) + sv.rv(520, 132, 'R_{L} = ' + O(RL())) + sv.gnd(520, 154) + sv.t(560, y + 4, 'v_{o}');
+  }
+  $('#sch').setAttribute('viewBox', S.mode === 'lim' ? '0 0 670 160' : '0 0 670 176'); $('#sch').innerHTML = s;
+}
+
+/* ---------- grafice ---------- */
+const cv = $('#cv');
+function draw() {
+  const { c, W, H } = canvasCtx(cv), [p1, p2] = layout2(W, H, { f: 0.46 });
+  if (S.mode === 'lim') {
+    const L = lim(), M = 16, th = S.ph * Math.PI / 180, vin = S.vim * Math.sin(th), red = css('--id');
+    const A = new Axes(c, p1.x, p1.y, p1.w, p1.h, [-M, M], [-M, M]).bg().band(L.hi, M, css('--rv-tint')).band(-M, L.lo, css('--rv-tint'));
+    A.ticks([-15, -10, -5, 0, 5, 10, 15], [-15, -10, -5, 0, 5, 10, 15], { xlabel: 'V_{IN} [V]', ylabel: 'V_{O} [V]', xf, yf: xf });
+    A.seg(-M, -M, M, M, css('--muted'), 1, [3, 3]).path([[-M, L.lo], [L.lo, L.lo], [L.hi, L.hi], [M, L.hi]], css('--rule-2'), 2);
+    A.path([[-S.vim, L.f(-S.vim)], [Math.max(-S.vim, L.lo), L.f(Math.max(-S.vim, L.lo))], [Math.min(S.vim, L.hi), L.f(Math.min(S.vim, L.hi))], [S.vim, L.f(S.vim)]], css('--vo'), 3.2);
+    A.seg(vin, -M, vin, L.f(vin), css('--muted'), 1, [3, 3]).dot(vin, L.f(vin), css('--ink'), 5.5);
+    if (L.hi < M - 2) A.label('D_{1} conduce', M, -M, { dx: -6, dy: -8, size: 11, color: css('--rv-ink'), align: 'right', bg: null });
+    if (L.lo > -M + 2) A.label('D_{2} conduce', -M, M, { dx: 6, dy: 16, size: 11, color: css('--rv-ink'), bg: null });
+    const B = new Axes(c, p2.x, p2.y, p2.w, p2.h, [0, 2], [-M, M]).bg();
+    B.ticks([[0, '0'], [0.5, 'T/2'], [1, 'T'], [1.5, '3T/2'], [2, '2T']], [-15, -10, -5, 0, 5, 10, 15], { xlabel: 't', ylabel: '[V]', title: 'v_{IN}(t) și v_{O}(t)', yf: xf });
+    B.seg(0, L.hi, 2, L.hi, red, 1, [5, 4]).seg(0, L.lo, 2, L.lo, red, 1, [5, 4]);
+    const pin = [], po = [], cl = []; let seg = null;
+    for (let i = 0; i <= 400; i++) { const t = 2 * i / 400, v = S.vim * Math.sin(2 * Math.PI * t), o = L.f(v); pin.push([t, v]); po.push([t, o]);
+      if (o !== v) { if (!seg) { seg = []; cl.push(seg); } seg.push([t, o]); } else seg = null; }
+    B.path(pin, css('--vi'), 1.4, [5, 4]).path(po, css('--vo'), 2.6); cl.forEach(q => B.path(q, red, 3.4));
+    const tm = S.ph / 360; B.seg(tm, -M, tm, M, css('--muted'), 1, [3, 3]).dot(tm, L.f(vin), css('--ink'), 5);
+    B.label('V_{1}' + (S.ud ? ' + U_{D}' : ''), 2, L.hi, { dx: -6, dy: -6, size: 11, color: red, align: 'right' }).label('−V_{2}' + (S.ud ? ' − U_{D}' : ''), 2, L.lo, { dx: -6, dy: 15, size: 11, color: red, align: 'right' });
+  } else {
+    const r = att(), A = new Axes(c, p1.x, p1.y, p1.w, p1.h, [0.01, 100], [0, 1], { xlog: true }).bg();
+    A.ticks([[0.01, '0.01'], [0.1, '0.1'], [1, '1'], [10, '10'], [100, '100']], [0, 0.25, 0.5, 0.75, 1], { xlabel: 'I [mA]', ylabel: 'a = v_{o}/v_{g}' });
+    A.fn(i => att(i).a, css('--vo'), 2.6).seg(r.i, 0, r.i, r.a, css('--muted'), 1, [3, 3]);
+    for (const i of [0.1, 1, 10]) { const q = att(i); A.dot(i, q.a, css('--il'), 3.5).label('1/' + String(+(1 / q.ap).toFixed(1)), i, q.a, { dx: 7, dy: 13, size: 11, color: css('--il') }); }
+    A.dot(r.i, r.a, css('--ink'), 5.5);
+    const yy = niceMax(S.vgm * 1.1), B = new Axes(c, p2.x, p2.y, p2.w, p2.h, [0, 2], [-yy, yy]).bg();
+    B.ticks([[0, '0'], [0.5, 'T/2'], [1, 'T'], [1.5, '3T/2'], [2, '2T']], [-yy, -yy / 2, 0, yy / 2, yy], { xlabel: 't', ylabel: '[mV]', title: 'v_{g}(t) și v_{o}(t)', yf: xf });
+    const sin = a => { const p = []; for (let i = 0; i <= 200; i++) p.push([2 * i / 200, a * Math.sin(Math.PI * 2 * i / 100)]); return p; };
+    B.path(sin(S.vgm), css('--vi'), 1.4, [5, 4]).path(sin(S.vgm * r.a), css('--vo'), 2.6);
+    B.label('v_{g}', 0.25, S.vgm, { dx: 8, dy: 4, size: 11.5, color: css('--vi') }).label('v_{o}', 1.25, S.vgm * r.a, { dx: 8, dy: -5, size: 11.5, weight: 600, color: css('--vo') });
+  }
+}
+
+/* ---------- sincronizare ---------- */
+const key = (n, v, u, main) => `<div class="num${main ? ' main' : ''}"><span class="k">${Hm(n)}</span><span class="v">${v}</span><span class="u">${u}</span></div>`;
+function update() {
+  syncUI(); drawSch(); const isL = S.mode === 'lim';
+  for (const [id, on] of [['#srcLim', isL], ['#chipsLim', isL], ['#auxLim', isL], ['#srcAtt', !isL], ['#chipsAtt', !isL]]) $(id).hidden = !on;
+  if (isL) {
+    const L = lim(), top = S.vim > L.hi, bot = -S.vim < L.lo, vin = S.vim * Math.sin(S.ph * Math.PI / 180), ud = S.ud ? ' + U_{D}' : '';
+    $('#lede').innerHTML = 'Prelegerea 4, secțiunea 4.2: cât timp tensiunea de intrare rămâne între −V<sub>2</sub> și V<sub>1</sub>, ambele diode sunt blocate și circuitul este transparent. În afara acestui interval, una dintre diode conduce și fixează tensiunea de ieșire.';
+    $('#params').innerHTML = 'v<sub>IN</sub>(t) = V<sub>im</sub>·sin ωt, regim cvasistaționar';
+    $('#paneTitle').innerHTML = 'Limitatorul: caracteristica de transfer și răspunsul la semnal sinusoidal';
+    if (!top && !bot) setStatus('fw', 'Circuit transparent: ambele diode rămân blocate<small>v<sub>O</sub> = v<sub>IN</sub> pe toată perioada</small>');
+    else if (top && bot) setStatus('bl', 'Limitare pe ambele alternanțe<small>D<sub>1</sub> conduce pe vârfurile pozitive, D<sub>2</sub> pe cele negative</small>');
+    else setStatus('wa', top ? 'Limitare pe alternanța pozitivă<small>D<sub>1</sub> conduce cât timp v<sub>IN</sub> depășește ' + V(L.hi) + '</small>' : 'Limitare pe alternanța negativă<small>D<sub>2</sub> conduce cât timp v<sub>IN</sub> scade sub ' + V(L.lo).replace('-', '−') + '</small>');
+    $('#keys').innerHTML = key('V_{O max}', fmt(Math.min(S.vim, L.hi), 1), 'V', 1) + key('V_{O min}', fmt(Math.max(-S.vim, L.lo), 1), 'V') + key('v_{O}(ωt)', fmt(L.f(vin), 2), 'V');
+    const dur = lmt => S.vim > lmt ? fmt(Math.acos(lmt / S.vim) / Math.PI * 100, 0) + ' % din perioadă' : 'niciodată';
+    $('#calc').innerHTML =
+      calcRow('Caracteristica de transfer', `V_{O} = ${V(L.lo)} pentru V_{IN} &lt; ${V(L.lo)}; V_{O} = V_{IN} pentru ${V(L.lo)} ≤ V_{IN} ≤ ${V(L.hi)}; V_{O} = ${V(L.hi)} pentru V_{IN} &gt; ${V(L.hi)}`) +
+      calcRow('Limitele', `superioară: V_{1}${ud} = ${V(L.hi)}; inferioară: −(V_{2}${ud}) = ${V(L.lo)}`) +
+      calcRow('La momentul ales, ωt = ' + S.ph + '°', `v_{IN} = ${V(vin, 2)}: D_{1} ${vin > L.hi ? 'conduce' : 'este blocată'}, D_{2} ${vin < L.lo ? 'conduce' : 'este blocată'}; v_{O} = ${V(L.f(vin), 2)}`) +
+      calcRow('Durata limitării', `D_{1} conduce ${dur(L.hi)}; D_{2} conduce ${dur(-L.lo)}`);
+    $('#note').innerHTML = 'Diodele nu pot conduce simultan: V<sub>DI1</sub> + V<sub>DI2</sub> = −(V<sub>1</sub> + V<sub>2</sub>). Cu V<sub>1</sub> egală cu tensiunea de alimentare și V<sub>2</sub> = 0 se obține structura de protecție a unui pin de intrare, care limitează tensiunea la aproximativ V<sub>DD</sub> + U<sub>D</sub> și −U<sub>D</sub>.';
+  } else {
+    const r = att(), O = v => eng(v, 'Ω'), small = r.vdm <= 2.5;
+    $('#lede').innerHTML = 'Prelegerea 4, secțiunea 4.4: rezistența de semnal mic a unei diode, r<sub>d</sub> = V<sub>T</sub>/I<sub>D</sub>, depinde de curentul continuu prin ea. Două diode în serie cu sarcina formează un divizor al cărui raport se reglează prin curentul de control I.';
+    $('#params').innerHTML = 'semnal mic, în bandă; V<sub>T</sub> = 25 mV, U<sub>D</sub> = 0.6 V, R<sub>1</sub> = R<sub>2</sub> = 1 kΩ';
+    $('#paneTitle').innerHTML = 'Atenuatorul: factorul de atenuare în funcție de curentul de control';
+    setStatus(small ? 'fw' : 'wa', small ? 'Semnal mic: atenuarea este stabilită de curentul de control<small>pe fiecare diodă, V<sub>dm</sub> = ' + fmt(r.vdm, 2) + ' mV ≤ V<sub>T</sub>/10</small>'
+      : 'Condiția de semnal mic nu este îndeplinită<small>pe fiecare diodă, V<sub>dm</sub> = ' + fmt(r.vdm, 1) + ' mV; micșorați V<sub>gm</sub> sau măriți I</small>');
+    const rd = O(r.rd).split(' ');
+    $('#keys').innerHTML = key('a', fmt(r.a, 3), '', 1) + key('r_{d}', rd[0], rd[1]) + key('a', fmt(20 * Math.log10(r.a), 1), 'dB');
+    $('#calc').innerHTML =
+      calcRow('Analiza în c.c.', `ambele diode conduc: I_{D1} = I_{D2} = I/2 = ${eng(r.i / 2 * 1e-3, 'A')}; V_{D1} = V_{D2} = U_{D} = 0.6 V`) +
+      calcRow('Rezistențele de semnal mic', `r_{d1} = r_{d2} = V_{T}/(I/2) = 2V_{T}/I = ${O(r.rd)}`) +
+      calcRow('Factorul de atenuare', `a = v_{o}/v_{g} = (R_{L} ∥ R_{2})/(r_{d1} + r_{d2} + R_{L} ∥ R_{2}) = ${fmt(r.a, 3)}, cu R_{L} ∥ R_{2} = ${O(r.rp)}`) +
+      calcRow('Relația aproximativă, pentru R_{L} ≪ R_{2}', `a ≈ 1/(1 + 4V_{T}/(I·R_{L})) = 1/${fmt(1 / r.ap, 1 / r.ap < 10 ? 2 : 1)}`) +
+      calcRow('Tensiunea de ieșire', `V_{om} = a·V_{gm} = ${fmt(r.a * S.vgm, 2)} mV`);
+    $('#note').innerHTML = 'Factorul de atenuare crește cu I și tinde spre 1, fără să-l poată depăși. Punctele marcate pe curbă corespund valorilor I = 0.1 mA, 1 mA și 10 mA din tabelul din curs.';
+  }
+  draw();
+}
+buildControls(); update(); onResize(cv, draw);
+document.addEventListener('keydown', e => {
+  if (e.target && e.target.tagName === 'INPUT') return; const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (!d) return;
+  if (S.mode === 'lim') S.vim = clamp(S.vim + 0.5 * d, 0, 15); else S.ii = clamp(S.ii + d, 0, 40);
+  update(); e.preventDefault();
+});
+})();
+</script>
+</body>
+</html>

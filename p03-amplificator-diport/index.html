@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Amplificatorul ca diport: cuplajul cu generatorul și cu sarcina</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+  --font:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  color-scheme:light;
+  --page:#eceff3;--panel:#ffffff;--panel-2:#f4f6f8;--ink:#1a2130;--ink-2:#3a4354;--muted:#5b6577;--rule:#d7dce3;--rule-2:#bcc4cf;--focus:#3451c6;
+  --fw:#1f8b51;--fw-tint:#e0f2e7;--fw-ink:#146a3c;--rv:#cc3a31;--rv-tint:#fbe4e2;--rv-ink:#9f261f;--eq:#5b6577;--eq-tint:#eef1f5;--eq-ink:#3a4354;
+  --plot-bg:#ffffff;--axis:#283041;--grid:#e3e7ec;
+  --vo:#2f5bd3;--vi:#7b8494;--id:#cc3a31;--il:#1f8b51;--cond:#fdf1d8;--wire:#212938;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  color-scheme:dark;
+  --page:#11141a;--panel:#181c24;--panel-2:#1f242d;--ink:#e6e9ef;--ink-2:#c3c9d4;--muted:#98a2b3;--rule:#2b313c;--rule-2:#3d4553;--focus:#8ea2ff;
+  --fw:#3cc47c;--fw-tint:#18301f;--fw-ink:#86e3b0;--rv:#ff6a5f;--rv-tint:#3b2020;--rv-ink:#ffa39c;--eq:#98a2b3;--eq-tint:#232833;--eq-ink:#c3c9d4;
+  --plot-bg:#141820;--axis:#c3cad6;--grid:#262c37;
+  --vo:#7d9bff;--vi:#8791a2;--id:#ff6a5f;--il:#3cc47c;--cond:#33301f;--wire:#c8cfda;
+}}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --page:#11141a;--panel:#181c24;--panel-2:#1f242d;--ink:#e6e9ef;--ink-2:#c3c9d4;--muted:#98a2b3;--rule:#2b313c;--rule-2:#3d4553;--focus:#8ea2ff;
+  --fw:#3cc47c;--fw-tint:#18301f;--fw-ink:#86e3b0;--rv:#ff6a5f;--rv-tint:#3b2020;--rv-ink:#ffa39c;--eq:#98a2b3;--eq-tint:#232833;--eq-ink:#c3c9d4;
+  --plot-bg:#141820;--axis:#c3cad6;--grid:#262c37;
+  --vo:#7d9bff;--vi:#8791a2;--id:#ff6a5f;--il:#3cc47c;--cond:#33301f;--wire:#c8cfda;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--page);color:var(--ink);font:400 15px/1.45 var(--font);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+sub,sup{font-size:.72em;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.26em}sup{top:-.45em}
+.app{max-width:1720px;margin:0 auto;padding:14px clamp(10px,1.6vw,22px) 20px}
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 28px;margin-bottom:12px}
+h1{margin:0;font-size:clamp(22px,2.1vw,30px);line-height:1.12;font-weight:600;letter-spacing:-.012em}
+.lede{margin:5px 0 0;color:var(--muted);max-width:86ch}
+.params{margin:0;padding:6px 12px;border:1px solid var(--rule-2);border-radius:8px;background:var(--panel);font-weight:500;color:var(--ink-2);white-space:nowrap}
+.grid{display:grid;gap:14px;grid-template-columns:minmax(0,1fr) minmax(340px,430px);align-items:start}
+@media (min-width:1061px){.side{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow-y:auto}}
+.pane{background:var(--panel);border:1px solid var(--rule);border-radius:10px;min-width:0}
+.bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;padding:10px 14px 6px}
+h2{margin:0;font-size:16px;font-weight:600;line-height:1.3}
+h3{margin:0 0 7px;font-size:14px;font-weight:600;color:var(--ink-2)}
+.anim,.tools{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.tools{padding:8px 14px 12px}
+.cv{position:relative}.cv canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y}
+.stagecv{aspect-ratio:1.75/1;margin:0 6px}
+.sch{display:block;width:min(100%,600px);height:auto;margin:2px auto 0;padding:0 10px}
+.sch .w{stroke:var(--wire);stroke-width:1.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.sch .f{fill:var(--wire);stroke:none}
+.sch text{fill:var(--ink);font:500 13px var(--font)}
+.sch .ar{stroke:var(--muted);stroke-width:1.3;fill:none}.sch .arh{fill:var(--muted)}
+.sch .d .w{stroke:var(--wire)}.sch .d.on .w{stroke:var(--id);stroke-width:2.4}.sch .d.on .tri{fill:var(--id)}
+.sch .tri{fill:var(--panel)}
+.btn{appearance:none;font:inherit;font-size:13.5px;font-weight:500;line-height:1.2;color:var(--ink);background:var(--panel);border:1px solid var(--rule-2);border-radius:6px;padding:6px 11px;cursor:pointer;white-space:nowrap}
+.btn:hover{background:var(--panel-2)}
+.btn[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--panel)}
+.seg{display:inline-flex}.seg .btn{border-radius:0;margin-left:-1px}.seg .btn:first-child{border-radius:6px 0 0 6px;margin-left:0}.seg .btn:last-child{border-radius:0 6px 6px 0}
+:focus-visible{outline:2.5px solid var(--focus);outline-offset:2px}
+.side{display:flex;flex-direction:column}
+.side>*{padding:10px 16px;border-top:1px solid var(--rule)}
+.side>:first-child{border-top:0}
+[data-st="fw"]{--st:var(--fw);--st-tint:var(--fw-tint);--st-ink:var(--fw-ink)}
+[data-st="rv"]{--st:var(--rv);--st-tint:var(--rv-tint);--st-ink:var(--rv-ink)}
+[data-st="eq"]{--st:var(--eq);--st-tint:var(--eq-tint);--st-ink:var(--eq-ink)}
+.status{display:flex;align-items:center;gap:10px;padding:11px 16px!important;font-weight:600;font-size:15.5px;line-height:1.3;color:var(--st-ink);background:var(--st-tint);border-radius:10px 10px 0 0}
+.status i{flex:none;width:14px;height:14px;border-radius:50%;background:var(--st)}
+.src-head{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.src-name{display:flex;flex-direction:column;margin-right:auto;line-height:1.2}
+.src-name b{font-size:17px;font-weight:600}.src-name span{font-size:12.5px;color:var(--muted)}
+.src-ctl{display:flex;align-items:center;gap:8px;margin-left:auto}
+.src-val{font-size:22px;font-weight:600;min-width:5.6em;text-align:right;letter-spacing:-.01em}
+.src-val small{font-size:14px;font-weight:500;color:var(--muted);margin-left:4px}
+.src-val.sm{font-size:18px;min-width:5em}
+.step{width:32px;height:32px;padding:0;font-size:19px;display:inline-grid;place-items:center}
+.src+.src{margin-top:6px}
+.slider{position:relative;padding:8px 0 20px}
+.ticks{position:absolute;left:0;right:0;bottom:0;height:16px;font-size:11.5px;color:var(--muted)}
+.ticks span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+input[type=range]{-webkit-appearance:none;appearance:none;display:block;width:100%;height:12px;border-radius:6px;background:var(--rule-2);margin:0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:12px;background:transparent;border-radius:6px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;box-sizing:border-box;width:22px;height:22px;margin-top:-5px;border-radius:50%;background:var(--panel);border:3px solid var(--ink)}
+input[type=range]::-moz-range-track{height:12px;background:transparent;border:0}
+input[type=range]::-moz-range-thumb{box-sizing:border-box;width:22px;height:22px;border-radius:50%;background:var(--panel);border:3px solid var(--ink)}
+.keys{display:flex;flex-wrap:wrap;gap:2px 22px}
+.num{display:flex;align-items:baseline;gap:6px}
+.num .k{font-size:15px;font-weight:600;color:var(--ink-2)}.num .v{font-size:26px;font-weight:600;letter-spacing:-.01em}.num .u{font-size:14px;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips .btn{border-radius:999px;padding:5px 12px}
+.calc{display:grid;gap:7px;font-size:14px}
+.calc .g b{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:1px}
+.calc .f{color:var(--ink)}
+.note{margin:8px 0 0;font-size:14px;color:var(--ink-2)}
+.lim{display:grid;gap:8px;font-size:14px}
+.lim .row{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:baseline}
+.lim .row b{font-weight:600}.lim .row span{color:var(--muted)}
+.lim .val{font-weight:600;color:var(--st-ink)}
+.meter{grid-column:1/-1;height:8px;border-radius:4px;background:var(--panel-2);border:1px solid var(--rule);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--st);border-radius:3px}
+.foot{margin-top:12px;color:var(--muted);font-size:13px;display:grid;gap:4px;max-width:125ch}
+.foot p{margin:0}
+kbd{font:inherit;font-size:12px;border:1px solid var(--rule-2);border-bottom-width:2px;border-radius:4px;padding:0 5px;background:var(--panel)}
+@media (max-width:1060px){.grid{grid-template-columns:minmax(0,1fr)}.stagecv{aspect-ratio:1.45/1}}
+@media (max-width:560px){.stagecv{aspect-ratio:.95/1;margin:0}.params{white-space:normal}}
+.cv2{aspect-ratio:1.5/1}
+.keys .num.main .v{color:var(--st-ink)}
+.status small{display:block;font-weight:400;font-size:13px;color:var(--ink-2)}
+[data-st="wa"]{--st:#b07800;--st-tint:#fdf0d8;--st-ink:#7a5300}
+[data-st="bl"]{--st:#2a479c;--st-tint:#e6ecfa;--st-ink:#2a479c}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) [data-st="wa"]{--st:#f3c56b;--st-tint:#3a2f17;--st-ink:#f3c56b}:root:not([data-theme="light"]) [data-st="bl"]{--st:#a9c4ff;--st-tint:#1d2740;--st-ink:#a9c4ff}}
+.sch svg{display:block;width:100%;height:auto}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px}
+@media (max-width:560px){.two{grid-template-columns:1fr}}
+
+.stagecv.wide{aspect-ratio:1.9/1}.stagecv.tall{aspect-ratio:1.55/1}
+@media (max-width:1060px){.stagecv.wide{aspect-ratio:1.5/1}.stagecv.tall{aspect-ratio:1.3/1}}
+@media (max-width:560px){.stagecv.wide,.stagecv.tall{aspect-ratio:.68/1}}
+[hidden]{display:none!important}
+.chips .btn{white-space:normal;text-align:left;max-width:100%}
+.struct{display:flex;flex-wrap:wrap;gap:6px 28px;align-items:center;justify-content:center;padding:0 14px}
+.struct .sch{flex:0 1 300px;min-width:240px}
+.struct .expl{flex:1 1 280px;max-width:380px;font-size:14px;line-height:1.5;color:var(--ink)}
+.struct .expl p{margin:0 0 6px}.struct .expl .lg{color:var(--muted);font-size:13px;margin-top:10px}
+.struct .expl .lg i{display:inline-block;width:13px;height:13px;border:1.2px dashed var(--muted);background:var(--panel);vertical-align:-2px;margin-right:7px}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div>
+      <h1>Amplificatorul ca diport</h1>
+      <p class="lede">Prelegerea 3, secțiunea 3.6: la semnal mic, un amplificator se descrie ca bloc funcțional prin trei parametri: amplificarea în tensiune în gol, a<sub>v gol</sub>, rezistența de intrare, R<sub>i</sub>, și rezistența de ieșire, R<sub>o</sub>. Modelul arată cât din semnal se pierde la cuplarea cu generatorul și cu sarcina.</p>
+    </div>
+    <p class="params">semnal mic, în bandă; v<sub>g</sub> sinusoidală, V<sub>gm</sub> = 100 mV</p>
+  </header>
+  <main class="grid">
+    <section class="pane" aria-label="Modelul de diport, amplificarea în funcție de sarcină și formele de undă">
+      <div class="bar">
+        <h2>Modelul de diport între generator și sarcină</h2>
+      </div>
+      <svg class="sch" id="sch" viewBox="0 0 670 176" style="width:min(100%,680px)" role="img" aria-label="Amplificatorul reprezentat ca diport, între generatorul de semnal și rezistența de sarcină"></svg>
+      <div class="cv stagecv wide"><canvas id="cv" role="img" aria-label="În stânga, amplificarea în funcție de rezistența de sarcină; în dreapta, formele de undă ale tensiunilor"></canvas></div>
+    </section>
+    <aside class="pane side" aria-label="Comenzi și rezultate">
+      <div class="status" id="status" data-st="fw"><i></i><span id="statusTxt"></span></div>
+      <div class="keys" id="keys"></div>
+      <div id="srcMain"></div>
+      <div><h3>Scenarii</h3><div class="chips" id="chips"></div></div>
+      <div><h3>Mărimi și relații din curs</h3><div class="calc" id="calc"></div><p class="note" id="note"></p></div>
+      <div><h3>Amplificatorul</h3><div id="srcAux"></div></div>
+    </aside>
+  </main>
+  <footer class="foot">
+    <p>Taste: <kbd>←</kbd> <kbd>→</kbd> modifică R<sub>L</sub>, <kbd>↑</kbd> <kbd>↓</kbd> modifică R<sub>g</sub>.</p>
+    <p>Modelul este cel din Figura 3.16, o particularizare a modelului cu parametri g în care transferul invers este neglijat (g<sub>12</sub> = 0). Valorile implicite sunt cele ale amplificatorului cu TEC-MOS din exemplul de la secțiunea 3.5.</p>
+    <p><a href="../" style="color:inherit">Dispozitive electronice: toate materialele interactive</a></p>
+  </footer>
+</div>
+<script>
+(function () {
+'use strict';
+/* ---------- utilitare comune ---------- */
+const $ = s => document.querySelector(s);
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function fmt(v, d = 2) { if (!isFinite(v)) return '–'; return (Math.abs(v) < 0.5 * Math.pow(10, -d) ? 0 : v).toFixed(d).replace('-', '−'); }
+const sig3 = v => { const a = Math.abs(v); return fmt(v, a >= 100 ? 0 : a >= 10 ? 1 : 2); };
+function eng(v, unit) {                                   // 0.0000832 A -> "83.2 µA"
+  const a = Math.abs(v); if (!isFinite(v)) return '–'; if (a < 1e-21) return '0 ' + unit;
+  for (const [m, p] of [[1e9, 'G'], [1e6, 'M'], [1e3, 'k'], [1, ''], [1e-3, 'm'], [1e-6, 'µ'], [1e-9, 'n'], [1e-12, 'p'], [1e-15, 'f'], [1e-18, 'a']])
+    if (a >= m * 0.9995) return sig3(v / m) + ' ' + p + unit;
+  return sig3(v / 1e-18) + ' a' + unit;
+}
+function sci(x, d = 2) { if (!(x > 0)) return '0'; const e = Math.floor(Math.log10(x)), m = x / Math.pow(10, e); return (m >= 9.995 ? '10' : fmt(m, d)) + '·10^{' + String(e).replace('-', '−') + '}'; }
+const Hm = s => s.replace(/_\{([^}]*)\}/g, '<sub>$1</sub>').replace(/\^\{([^}]*)\}/g, '<sup>$1</sup>');
+const SER = [1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 8];
+const serVal = (i, e0) => SER[((i % 10) + 10) % 10] * Math.pow(10, e0 + Math.floor(i / 10));   // serie de valori pe decade
+
+/* ---------- comenzi: cursor cu butoane ±, grupuri de butoane ---------- */
+const UI = {};
+function addSlider(host, id, o) {      // o: name, hint, min, max, step, ticks [[v,label]], small, show(v) -> [text, unit], get(), set(v)
+  const el = document.createElement('div'); el.className = 'src'; el.id = 'src_' + id;
+  el.innerHTML = `<div class="src-head"><label class="src-name" for="s_${id}"><b>${Hm(o.name)}</b><span>${Hm(o.hint || '')}</span></label>` +
+    `<span class="src-ctl"><button class="btn step" data-d="-1" aria-label="Scade">−</button><output class="src-val${o.small ? ' sm' : ''}"></output>` +
+    `<button class="btn step" data-d="1" aria-label="Crește">+</button></span></div>` +
+    `<div class="slider"><input type="range" id="s_${id}" min="${o.min}" max="${o.max}" step="${o.step}"><div class="ticks"></div></div>`;
+  $(host).appendChild(el);
+  const pos = v => `calc(11px + (100% - 22px) * ${((v - o.min) / (o.max - o.min)).toFixed(4)})`;
+  const tk = o.ticks || [];
+  el.querySelector('.ticks').innerHTML = tk.map(([v, l], i) => i === tk.length - 1 ? `<span style="right:0;transform:none">${l}</span>` : i === 0 && String(l).replace(/<[^>]+>/g, '').length > 4 ? `<span style="left:0;transform:none">${l}</span>` : `<span style="left:${pos(v)}">${l}</span>`).join('');
+  const inp = el.querySelector('input'), out = el.querySelector('output');
+  const dec = (String(o.step).split('.')[1] || '').length;
+  inp.addEventListener('input', () => { o.set(+inp.value); update(); });
+  el.querySelectorAll('.step').forEach(b => b.addEventListener('click', () => { o.set(clamp(+(o.get() + o.step * b.dataset.d).toFixed(dec + 2), o.min, o.max)); update(); }));
+  UI[id] = { el, sync() { inp.value = o.get(); const s = o.show(o.get()); out.innerHTML = `${s[0]}<small>${s[1] || ''}</small>`; } };
+}
+function addSeg(host, items, get, set) {    // items: [[cheie, etichetă]]
+  const h = $(host); h.innerHTML = items.map(([k, l]) => `<button class="btn" data-k="${k}">${Hm(l)}</button>`).join('');
+  h.querySelectorAll('.btn').forEach(b => b.addEventListener('click', () => { set(b.dataset.k); update(); }));
+  UI['seg_' + host] = { sync() { h.querySelectorAll('.btn').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.k === String(get())))); } };
+}
+function addChips(host, items) {            // items: [[etichetă, funcție]]
+  const h = $(host); h.innerHTML = items.map((s, i) => `<button class="btn" data-i="${i}">${Hm(s[0])}</button>`).join('');
+  h.querySelectorAll('.btn').forEach(b => b.addEventListener('click', () => { items[+b.dataset.i][1](); update(); }));
+}
+function addToggle(sel, get, set) { const b = $(sel); b.addEventListener('click', () => { set(!get()); update(); }); UI['tg_' + sel] = { sync() { b.setAttribute('aria-pressed', String(!!get())); } }; }
+const syncUI = () => { for (const k in UI) UI[k].sync(); };
+function setStatus(st, html) { $('#status').dataset.st = st; $('#statusTxt').innerHTML = html; const k = $('#keys'); if (k) k.dataset.st = st; }
+const calcRow = (t, f) => `<div class="g"><b>${Hm(t)}</b><span class="f">${Hm(f)}</span></div>`;
+
+/* ---------- desen pe canvas ---------- */
+const FONT = '"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif';
+function canvasCtx(cv) {
+  const dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
+  if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+  const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H); return { c, W, H };
+}
+function rich(c, str, x, y, o) {            // text cu indici: 'V_{CE}', 'cm^{−3}'
+  o = o || {}; const sz = o.size || 12.5, wt = o.weight || 400;
+  const parts = []; str.replace(/([^_^]+)|_\{([^}]*)\}|\^\{([^}]*)\}|([_^])/g, (m, a, b, d, e) => { parts.push(a !== undefined ? [a, 0] : b !== undefined ? [b, 1] : d !== undefined ? [d, 2] : [e, 0]); return ''; });
+  const fN = `${wt} ${sz}px ${FONT}`, fS = `${wt} ${(sz * 0.74).toFixed(1)}px ${FONT}`; let w = 0; const ws = [];
+  for (const p of parts) { c.font = p[1] ? fS : fN; const m = c.measureText(p[0]).width; ws.push(m); w += m; }
+  let cx = o.align === 'center' ? x - w / 2 : o.align === 'right' ? x - w : x;
+  c.save(); c.textAlign = 'left'; c.textBaseline = o.base || 'alphabetic';
+  if (o.bg) { c.globalAlpha = 0.85; c.fillStyle = o.bg; c.fillRect(cx - 3, y - sz * 0.95, w + 6, sz * 1.35); c.globalAlpha = 1; }
+  c.fillStyle = o.color || css('--ink');
+  parts.forEach((p, i) => { c.font = p[1] ? fS : fN; c.fillText(p[0], cx, y + (p[1] === 1 ? sz * 0.26 : p[1] === 2 ? -sz * 0.42 : 0)); cx += ws[i]; });
+  c.restore(); return w;
+}
+function niceStep(range, n) { const raw = range / n, mag = Math.pow(10, Math.floor(Math.log10(raw))), r = raw / mag; return (r < 1.5 ? 1 : r < 3.5 ? 2 : r < 7.5 ? 5 : 10) * mag; }
+function niceMax(v) { const e = Math.pow(10, Math.floor(Math.log10(v))), m = v / e; for (const k of [1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10]) if (m <= k * 1.0001) return k * e; return 10 * e; }
+class Axes {                                 // un grafic într-un dreptunghi al canvasului
+  constructor(c, x, y, w, h, xr, yr, o) { Object.assign(this, { c, x, y, w, h, xr, yr }, o || {}); }
+  X(v) { const [a, b] = this.xr; return this.x + (this.xlog ? Math.log(v / a) / Math.log(b / a) : (v - a) / (b - a)) * this.w; }
+  Y(v) { const [a, b] = this.yr; return this.y + this.h - (this.ylog ? Math.log(v / a) / Math.log(b / a) : (v - a) / (b - a)) * this.h; }
+  xInv(px) { const [a, b] = this.xr, f = (px - this.x) / this.w; return this.xlog ? a * Math.pow(b / a, f) : a + f * (b - a); }
+  yInv(py) { const [a, b] = this.yr, f = (this.y + this.h - py) / this.h; return this.ylog ? a * Math.pow(b / a, f) : a + f * (b - a); }
+  bg() { this.c.fillStyle = css('--plot-bg'); this.c.fillRect(this.x, this.y, this.w, this.h); return this; }
+  band(x0, x1, col, y0, y1) { const c = this.c, a = clamp(this.X(x0), this.x, this.x + this.w), b = clamp(this.X(x1), this.x, this.x + this.w);
+    const t = y1 === undefined ? this.y : clamp(this.Y(y1), this.y, this.y + this.h), u = y0 === undefined ? this.y + this.h : clamp(this.Y(y0), this.y, this.y + this.h);
+    c.fillStyle = col; c.fillRect(a, t, b - a, u - t); return this; }
+  ticks(xt, yt, o) {                         // xt, yt: liste de valori sau [valoare, etichetă]
+    o = o || {}; const c = this.c; c.save(); c.lineWidth = 1; c.font = `400 11.5px ${FONT}`;
+    for (const t of xt || []) { const v = Array.isArray(t) ? t[0] : t, l = Array.isArray(t) ? t[1] : (o.xf ? o.xf(v) : String(+v.toPrecision(4))), px = Math.round(this.X(v)) + 0.5;
+      c.strokeStyle = css('--grid'); c.beginPath(); c.moveTo(px, this.y); c.lineTo(px, this.y + this.h); c.stroke();
+      c.fillStyle = css('--muted'); c.textAlign = 'center'; c.textBaseline = 'top'; c.fillText(l, px, this.y + this.h + 5); }
+    for (const t of yt || []) { const v = Array.isArray(t) ? t[0] : t, l = Array.isArray(t) ? t[1] : (o.yf ? o.yf(v) : String(+v.toPrecision(4))), py = Math.round(this.Y(v)) + 0.5;
+      c.strokeStyle = css('--grid'); c.beginPath(); c.moveTo(this.x, py); c.lineTo(this.x + this.w, py); c.stroke();
+      c.fillStyle = css('--muted'); c.textAlign = 'right'; c.textBaseline = 'middle'; c.fillText(l, this.x - 6, py); }
+    c.strokeStyle = css('--axis'); c.beginPath(); c.moveTo(this.x + 0.5, this.y); c.lineTo(this.x + 0.5, this.y + this.h + 0.5); c.lineTo(this.x + this.w, this.y + this.h + 0.5); c.stroke(); c.restore();
+    if (o.xlabel) rich(c, o.xlabel, this.x + this.w, this.y + this.h + 32, { align: 'right', weight: 500, color: css('--ink-2') });
+    if (o.ylabel) rich(c, o.ylabel, this.x + 2, this.y - 7, { weight: 500, color: css('--ink-2') });
+    if (o.title) rich(c, o.title, this.x + this.w, this.y - 7, { align: 'right', weight: 600, size: 13 });
+    return this; }
+  autoTicks(nx, ny, o) { const st = (r, n) => { const s = niceStep(r[1] - r[0], n), out = []; for (let v = Math.ceil(r[0] / s - 1e-9) * s; v <= r[1] + 1e-9; v += s) out.push(+v.toPrecision(10)); return out; };
+    return this.ticks(nx ? st(this.xr, nx) : [], ny ? st(this.yr, ny) : [], o); }
+  path(pts, col, lw, dash, fill) { const c = this.c; c.save(); c.beginPath(); c.rect(this.x, this.y - 1, this.w + 1, this.h + 2); c.clip(); c.beginPath();
+    pts.forEach((p, i) => { const px = this.X(p[0]), py = this.Y(p[1]); i ? c.lineTo(px, py) : c.moveTo(px, py); });
+    if (fill) { c.fillStyle = fill; c.fill(); } if (col) { c.strokeStyle = col; c.lineWidth = lw || 2; c.lineJoin = 'round'; c.setLineDash(dash || []); c.stroke(); } c.restore(); return this; }
+  fn(f, col, lw, dash, n) { const pts = [], [a, b] = this.xr; n = n || 240; for (let i = 0; i <= n; i++) { const v = this.xlog ? a * Math.pow(b / a, i / n) : a + (b - a) * i / n; pts.push([v, f(v)]); } return this.path(pts, col, lw, dash); }
+  seg(x1, y1, x2, y2, col, lw, dash) { return this.path([[x1, y1], [x2, y2]], col, lw || 1.2, dash); }
+  dot(x, y, col, r, ring) { const c = this.c; c.beginPath(); c.arc(this.X(x), this.Y(y), r || 5, 0, 7); c.fillStyle = col; c.fill(); if (ring !== false) { c.lineWidth = 2; c.strokeStyle = css('--plot-bg'); c.stroke(); } return this; }
+  label(str, x, y, o) { o = o || {}; rich(this.c, str, this.X(x) + (o.dx || 0), this.Y(y) + (o.dy || 0), Object.assign({ bg: css('--plot-bg') }, o)); return this; }
+}
+function layout2(W, H, o) {                  // două grafice alăturate (sau suprapuse pe ecran îngust)
+  o = o || {}; const mL = 50, mR = 14, mT = 24, mB = 40, gap = 58, narrow = W < 560;
+  if (narrow) { const h = (H - 2 * mT - 2 * mB) / 2; return [{ x: mL, y: mT, w: W - mL - mR, h }, { x: mL, y: mT + h + mB + mT, w: W - mL - mR, h }]; }
+  const f = o.f || 0.5, w = W - mL - mR - gap; return [{ x: mL, y: mT, w: w * f, h: H - mT - mB }, { x: mL + w * f + gap, y: mT, w: w * (1 - f), h: H - mT - mB }];
+}
+function onResize(cv, fnc) { new ResizeObserver(fnc).observe(cv); if (window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListener('change', fnc); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fnc); }
+
+/* ---------- elemente de schemă (SVG, în clasa .sch) ---------- */
+const sv = {
+  w: pts => `<path class="w" d="M ${pts.map(p => p.join(',')).join(' L ')}"/>`,
+  dot: (x, y) => `<circle class="f" cx="${x}" cy="${y}" r="3"/>`,
+  term: (x, y) => `<circle class="w" cx="${x}" cy="${y}" r="3.5" style="fill:var(--panel)"/>`,
+  t: (x, y, s, a, cls) => `<text x="${x}" y="${y}" text-anchor="${a || 'start'}"${cls ? ` class="${cls}"` : ''}>${s.replace(/_\{([^}]*)\}/g, '<tspan font-size="10" dy="3">$1</tspan><tspan dy="-3">​</tspan>')}</text>`,
+  rv: (x, y, lab, left) => `<path class="w" d="M ${x},${y - 22} l 0,4 l -7,3 l 14,6 l -14,6 l 14,6 l -14,6 l 7,3 l 0,4"/>` + (lab ? sv.t(x + (left ? -12 : 12), y + 4, lab, left ? 'end' : 'start') : ''),
+  rh: (x, y, lab) => `<path class="w" d="M ${x - 22},${y} l 4,0 l 3,-7 l 6,14 l 6,-14 l 6,14 l 6,-14 l 3,7 l 4,0"/>` + (lab ? sv.t(x, y - 12, lab, 'middle') : ''),
+  gnd: (x, y) => `<path class="w" d="M ${x},${y} l 0,8 M ${x - 10},${y + 8} l 20,0 M ${x - 6},${y + 12} l 12,0 M ${x - 2},${y + 16} l 4,0"/>`,
+  npn: (x, y) => `<path class="w" d="M ${x - 20},${y} L ${x},${y} M ${x},${y - 13} L ${x},${y + 13} M ${x},${y - 6} L ${x + 16},${y - 18} M ${x},${y + 6} L ${x + 16},${y + 18}"/><path class="f" d="M ${x + 16},${y + 18} l -9.5,-2.5 l 4.5,-6 Z"/>`,
+  vdc: (x, y, lab, left, flip) => `<path class="w" d="M ${x},${y - 20} L ${x},${y - 4} M ${x - (flip ? 5 : 10)},${y - 4} l ${flip ? 10 : 20},0 M ${x - (flip ? 10 : 5)},${y + 4} l ${flip ? 20 : 10},0 M ${x},${y + 4} L ${x},${y + 20}"/>` + (lab ? sv.t(x + (left ? -15 : 15), y + 4, lab, left ? 'end' : 'start') : ''),
+  vac: (x, y, lab, left) => `<circle class="w" cx="${x}" cy="${y}" r="13"/><path class="w" d="M ${x - 8},${y} q 4,-8 8,0 q 4,8 8,0 M ${x},${y - 20} l 0,7 M ${x},${y + 13} l 0,7"/>` + (lab ? sv.t(x + (left ? -18 : 18), y + 4, lab, left ? 'end' : 'start') : ''),
+};
+
+/* ---------- model: relațiile din secțiunea 3.6 ---------- */
+const S = { av0: -6, ri: 244e3, ro: 1e3, rg: 10e3, rl: 9e3 };               // Ω
+const near = v => { let b = 0, d = 1e9; for (let i = 0; i <= 70; i++) { const e = Math.abs(Math.log(serVal(i, 0) / v)); if (e < d) { d = e; b = i; } } return b; };
+function model() {
+  const ki = S.ri / (S.rg + S.ri), ko = S.rl / (S.ro + S.rl), av = ko * S.av0, avg = ki * av;
+  return { ki, ko, av, avg, ai: Math.abs(av) * S.ri / S.rl, ap: av * av * S.ri / S.rl };
+}
+const O = v => eng(v, 'Ω'), g3 = v => fmt(v, Math.abs(v) < 10 ? 2 : 1), pc = v => fmt(v * 100, v > 0.995 || v < 0.0995 ? 1 : 0) + ' %';
+
+/* ---------- comenzi ---------- */
+function buildControls() {
+  const rs = (id, host, key, name, hint, lo, hi, ticks, small) => addSlider(host, id, { name, hint, min: lo, max: hi, step: 1, small, ticks, show: () => O(S[key]).split(' '), get: () => clamp(near(S[key]), lo, hi), set: i => S[key] = serVal(i, 0) });
+  rs('rl', '#srcMain', 'rl', 'R_{L}', 'rezistența de sarcină', 0, 70, [[0, '1 Ω'], [20, '100'], [30, '1k'], [40, '10k'], [50, '100k'], [70, '10 MΩ']]);
+  rs('rg', '#srcMain', 'rg', 'R_{g}', 'rezistența internă a generatorului', 0, 70, [[0, '1 Ω'], [20, '100'], [30, '1k'], [40, '10k'], [50, '100k'], [70, '10 MΩ']]);
+  addSlider('#srcAux', 'av0', { name: 'a_{v gol}', hint: 'amplificarea în tensiune cu ieșirea în gol', min: -200, max: 200, step: 1, small: true, ticks: [[-200, '−200'], [-100, '−100'], [0, '0'], [100, '100'], [200, '200']], show: v => [g3(S.av0), ''], get: () => S.av0, set: v => S.av0 = v });
+  rs('ri', '#srcAux', 'ri', 'R_{i}', 'rezistența de intrare', 20, 70, [[20, '100 Ω'], [30, '1k'], [40, '10k'], [50, '100k'], [60, '1M'], [70, '10 MΩ']], true);
+  rs('ro', '#srcAux', 'ro', 'R_{o}', 'rezistența de ieșire', 0, 50, [[0, '1 Ω'], [10, '10'], [20, '100'], [30, '1k'], [40, '10k'], [50, '100 kΩ']], true);
+  addChips('#chips', [['Amplificatorul cu TEC-MOS (3.5)', () => Object.assign(S, { av0: -6, ri: 244e3, ro: 1e3, rg: 10e3, rl: 9e3 })], ['Amplificatorul cu TBJ (7.5)', () => Object.assign(S, { av0: -83.2, ri: 1.13e3, ro: 2e3, rg: 600, rl: 10e3 })],
+    ['Ieșirea în gol', () => { S.rl = 1e7; }], ['R_{L} = R_{o}', () => { S.rl = S.ro; }], ['R_{g} = R_{i}', () => { S.rg = S.ri; }], ['Amplificator aproape ideal: R_{i} = 10 MΩ, R_{o} = 1 Ω', () => { S.ri = 1e7; S.ro = 1; }]]);
+}
+
+/* ---------- diportul ---------- */
+function drawSch() {
+  const r = model(), y1 = 40, y2 = 122;
+  let s = sv.vac(50, 81, 'v_{g}', true) + sv.w([[50, 61], [50, y1], [88, y1]]) + sv.rh(110, y1, 'R_{g} = ' + O(S.rg)) + sv.w([[132, y1], [200, y1]]) + sv.w([[50, 101], [50, y2], [520, y2]]) + sv.gnd(285, y2);
+  s += `<rect class="w" x="168" y="14" width="254" height="124" rx="8" style="stroke-dasharray:5 4;stroke:var(--muted)"/>` + sv.t(295, 30, 'amplificatorul', 'middle');
+  s += sv.w([[200, y1], [200, 59]]) + sv.rv(200, 81, 'R_{i} = ' + O(S.ri)) + sv.w([[200, 103], [200, y2]]) + sv.dot(200, y2) + sv.t(160, 85, 'v_{i}', 'end');
+  s += `<path class="w" d="M 330,${y1 + 22} l 15,19 l -15,19 l -15,-19 Z"/>` + sv.w([[330, y1 + 22], [330, y1], [368, y1]]) + sv.w([[330, y1 + 60], [330, y2]]) + sv.dot(330, y2) + sv.t(352, 85, 'a_{v gol}·v_{i}');
+  s += sv.rh(390, y1, '') + sv.t(390, y1 + 24, 'R_{o} = ' + O(S.ro), 'middle') + sv.w([[412, y1], [520, y1], [520, 59]]) + sv.rv(520, 81, 'R_{L} = ' + O(S.rl)) + sv.w([[520, 103], [520, y2]]) + sv.t(500, 85, 'v_{o}', 'end');
+  const bar = (x, k, lab) => `<rect x="${x}" y="158" width="150" height="8" rx="4" style="fill:var(--rule)"/><rect x="${x}" y="158" width="${(150 * k).toFixed(1)}" height="8" rx="4" style="fill:var(--vo)"/>` + sv.t(x + 75, 153, lab + ' = ' + pc(k), 'middle');
+  s += bar(50, r.ki, 'v_{i}/v_{g}') + bar(380, r.ko, 'a_{v}/a_{v gol}');
+  $('#sch').innerHTML = s;
+}
+
+/* ---------- grafice ---------- */
+const cv = $('#cv');
+function draw() {
+  const { c, W, H } = canvasCtx(cv), [p1, p2] = layout2(W, H, { f: 0.5 }), r = model(), a0 = Math.abs(S.av0) || 1e-9;
+  const ym = niceMax(a0 * 1.12), A = new Axes(c, p1.x, p1.y, p1.w, p1.h, [1, 1e7], [0, ym], { xlog: true }).bg();
+  A.ticks([[1, '1 Ω'], [10, ''], [100, '100'], [1e3, ''], [1e4, '10k'], [1e5, ''], [1e6, '1M'], [1e7, '']], [0, ym / 4, ym / 2, 3 * ym / 4, ym], { xlabel: 'R_{L}', ylabel: '|a_{v}|, |a_{vg}|' });
+  A.seg(1, a0, 1e7, a0, css('--muted'), 1.2, [3, 3]).seg(S.ro, 0, S.ro, a0 / 2, css('--muted'), 1, [3, 3]);
+  A.fn(x => a0 * x / (S.ro + x), css('--il'), 1.8, [6, 4]).fn(x => r.ki * a0 * x / (S.ro + x), css('--vo'), 2.6);
+  A.dot(S.rl, Math.abs(r.av), css('--il'), 4).dot(S.rl, Math.abs(r.avg), css('--vo'), 5.5);
+  A.label('|a_{v gol}|', 1, a0, { dx: 8, dy: -6, size: 11.5, color: css('--muted') }).label('R_{L} = R_{o}', S.ro, 0, { dx: 6, dy: -8, size: 11, color: css('--muted') });
+  A.label('|a_{vg}| = |v_{o}/v_{g}|', 1e7, ym * 0.15, { dx: -10, size: 11.5, weight: 600, color: css('--vo'), align: 'right' }).label('|a_{v}| = |v_{o}/v_{i}|', 1e7, ym * 0.06, { dx: -10, size: 11.5, weight: 600, color: css('--il'), align: 'right' });
+  // formele de undă
+  const Vg = 100, Vi = Vg * r.ki, Vo = Vi * r.av, big = Math.max(Vg, Math.abs(Vo)) * 1.1 >= 2000, k = big ? 1e-3 : 1, yy = niceMax(Math.max(Vg, Math.abs(Vo)) * 1.1 * k);
+  const B = new Axes(c, p2.x, p2.y, p2.w, p2.h, [0, 2], [-yy, yy]).bg();
+  B.ticks([[0, '0'], [0.5, 'T/2'], [1, 'T'], [1.5, '3T/2'], [2, '2T']], [-yy, -yy / 2, 0, yy / 2, yy], { xlabel: 't', ylabel: big ? '[V]' : '[mV]', title: 'v_{g}, v_{i}, v_{o}', yf: v => String(+v.toPrecision(4)).replace('-', '−') });
+  const sin = a => { const p = []; for (let i = 0; i <= 200; i++) p.push([2 * i / 200, a * k * Math.sin(Math.PI * 2 * i / 100)]); return p; };
+  B.path(sin(Vg), css('--vi'), 1.4, [5, 4]).path(sin(Vi), css('--il'), 2).path(sin(Vo), css('--vo'), 2.6);
+  B.label('v_{o}', 0.25, Vo * k, { dx: 6, dy: Vo > 0 ? -6 : 14, size: 11.5, weight: 600, color: css('--vo') }).label('v_{i}', 1.25, Vi * k, { dx: 6, dy: -6, size: 11.5, weight: 600, color: css('--il') }).label('v_{g}', 0.75, -Vg * k, { dx: 6, dy: 14, size: 11.5, color: css('--vi') });
+}
+
+/* ---------- sincronizare ---------- */
+function update() {
+  syncUI(); drawSch(); const r = model(), lo = Math.min(r.ki, r.ko);
+  const where = r.ki < r.ko ? 'la intrare, pe R<sub>g</sub>' : 'la ieșire, pe R<sub>o</sub>';
+  if (lo >= 0.9) setStatus('fw', 'Cuplaj bun cu generatorul și cu sarcina<small>R<sub>i</sub> ≫ R<sub>g</sub> și R<sub>o</sub> ≪ R<sub>L</sub>: amplificarea este apropiată de cea în gol</small>');
+  else if (lo >= 0.5) setStatus('wa', 'Pierderi moderate ' + where + '<small>amplificarea raportată la generator este ' + pc(r.ki * r.ko) + ' din cea în gol</small>');
+  else setStatus('rv', 'Mai mult de jumătate din semnal se pierde ' + where + '<small>amplificarea raportată la generator este ' + pc(r.ki * r.ko) + ' din cea în gol</small>');
+  const key = (n, v, u, main) => `<div class="num${main ? ' main' : ''}"><span class="k">${Hm(n)}</span><span class="v">${v}</span><span class="u">${u}</span></div>`;
+  $('#keys').innerHTML = key('a_{vg}', g3(r.avg), '', 1) + key('a_{v}', g3(r.av), '') + key('v_{i}/v_{g}', fmt(r.ki * 100, r.ki > 0.995 ? 1 : 0), '%');
+  $('#calc').innerHTML =
+    calcRow('La intrare: divizorul R_{g}, R_{i}', `v_{i} = R_{i}/(R_{g} + R_{i})·v_{g} = ${fmt(r.ki, 3)}·v_{g}`) +
+    calcRow('La ieșire: divizorul R_{o}, R_{L}', `v_{o} = R_{L}/(R_{o} + R_{L})·a_{v gol}·v_{i}, deci a_{v} = v_{o}/v_{i} = ${fmt(r.ko, 3)}·(${g3(S.av0)}) = ${g3(r.av)}`) +
+    calcRow('Amplificarea raportată la generator', `a_{vg} = v_{o}/v_{g} = R_{i}/(R_{g} + R_{i})·R_{L}/(R_{o} + R_{L})·a_{v gol} = ${g3(r.avg)}`) +
+    calcRow('Parametrii g ai modelului', `R_{i} = 1/g_{11} = ${O(S.ri)}; R_{o} = g_{22} = ${O(S.ro)}; a_{v gol} = g_{21} = ${g3(S.av0)}; g_{12} = 0`) +
+    calcRow('Amplificarea în curent și în putere', `a_{i} = |a_{v}|·R_{i}/R_{L} = ${sig3(r.ai)}; a_{p} = |a_{v}|·a_{i} = ${r.ap >= 1e4 ? sci(r.ap, 2) : sig3(r.ap)}`);
+  $('#note').innerHTML = 'Un amplificator de tensiune este cu atât mai bun cu cât R<sub>i</sub> este mai mare față de R<sub>g</sub> și R<sub>o</sub> mai mică față de R<sub>L</sub>. Pentru R<sub>L</sub> = R<sub>o</sub>, amplificarea scade la jumătate din cea în gol.';
+  draw();
+}
+buildControls(); update(); onResize(cv, draw);
+document.addEventListener('keydown', e => {
+  if (e.target && e.target.tagName === 'INPUT') return; const st = (k, d) => { S[k] = serVal(clamp(near(S[k]) + d, 0, 70), 0); };
+  if (e.key === 'ArrowRight') st('rl', 1); else if (e.key === 'ArrowLeft') st('rl', -1); else if (e.key === 'ArrowUp') st('rg', 1); else if (e.key === 'ArrowDown') st('rg', -1); else return;
+  update(); e.preventDefault();
+});
+})();
+</script>
+</body>
+</html>

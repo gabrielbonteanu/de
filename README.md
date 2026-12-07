@@ -6,12 +6,21 @@ Site: <https://gabrielbonteanu.github.io/de/>
 
 | Prelegerea | Material | Adresă |
 |---|---|---|
-| 2 | TEC-MOS: laborator virtual | <https://gabrielbonteanu.github.io/de/p02-laborator-virtual/> |
+| 2 și 8 | TEC-MOS: laborator virtual | <https://gabrielbonteanu.github.io/de/p02-laborator-virtual/> |
 | 2 și 13 | TEC-MOS cu canal n indus: canalul și punctul de funcționare | <https://gabrielbonteanu.github.io/de/p02-canal-psf/> |
 | 2 și 3 | Amplificatorul elementar cu TEC-MOS: semnal pe caracteristica de transfer | <https://gabrielbonteanu.github.io/de/p02-amplificator-semnal/> |
+| 3 | Amplificatorul ca diport: generatorul și sarcina | <https://gabrielbonteanu.github.io/de/p03-amplificator-diport/> |
 | 4 și 11 | Dioda semiconductoare: joncțiunea p-n polarizată | <https://gabrielbonteanu.github.io/de/p04-jonctiunea-pn/> |
+| 4 | Circuite cu diode: limitatorul și atenuatorul | <https://gabrielbonteanu.github.io/de/p04-limitator-atenuator/> |
 | 5 | Redresorul cu filtru capacitiv | <https://gabrielbonteanu.github.io/de/p05-redresor-filtru-capacitiv/> |
 | 6 și 12 | Tranzistorul bipolar npn: funcționarea fizică | <https://gabrielbonteanu.github.io/de/p06-tbj-fizic/> |
+| 6 | Tranzistorul bipolar npn: regiunile de funcționare | <https://gabrielbonteanu.github.io/de/p06-tbj-regiuni/> |
+| 7 | TBJ la semnal mic: modelul π-hibrid | <https://gabrielbonteanu.github.io/de/p07-tbj-semnal-mic/> |
+| 8 | TEC-J cu canal n: canalul și caracteristicile | <https://gabrielbonteanu.github.io/de/p08-tec-j/> |
+| 9 | Polarizarea TBJ: gama dinamică și stabilitatea PSF | <https://gabrielbonteanu.github.io/de/p09-polarizare-tbj/> |
+| 10 | Etajele elementare de amplificare cu TBJ | <https://gabrielbonteanu.github.io/de/p10-etaje-elementare/> |
+| 11 | Transportul purtătorilor: câmp electric și difuzie | <https://gabrielbonteanu.github.io/de/p11-transport-purtatori/> |
+| 14 | Fotodioda și celula solară | <https://gabrielbonteanu.github.io/de/p14-fotodioda-celula-solara/> |
 
 ## Organizare
 

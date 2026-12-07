@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tranzistorul bipolar npn: regiunile de funcționare</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+  --font:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  color-scheme:light;
+  --page:#eceff3;--panel:#ffffff;--panel-2:#f4f6f8;--ink:#1a2130;--ink-2:#3a4354;--muted:#5b6577;--rule:#d7dce3;--rule-2:#bcc4cf;--focus:#3451c6;
+  --fw:#1f8b51;--fw-tint:#e0f2e7;--fw-ink:#146a3c;--rv:#cc3a31;--rv-tint:#fbe4e2;--rv-ink:#9f261f;--eq:#5b6577;--eq-tint:#eef1f5;--eq-ink:#3a4354;
+  --plot-bg:#ffffff;--axis:#283041;--dc:#2f5bd3;--wire:#212938;
+  --ran:#e0f2e7;--rb:#eef1f5;--rs:#fdf0d8;--rai:#e6ecfa;--ran-ink:#146a3c;--rb-ink:#3a4354;--rs-ink:#8a5a00;--rai-ink:#2a479c;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  color-scheme:dark;
+  --page:#11141a;--panel:#181c24;--panel-2:#1f242d;--ink:#e6e9ef;--ink-2:#c3c9d4;--muted:#98a2b3;--rule:#2b313c;--rule-2:#3d4553;--focus:#8ea2ff;
+  --fw:#3cc47c;--fw-tint:#18301f;--fw-ink:#86e3b0;--rv:#ff6a5f;--rv-tint:#3b2020;--rv-ink:#ffa39c;--eq:#98a2b3;--eq-tint:#232833;--eq-ink:#c3c9d4;
+  --plot-bg:#141820;--axis:#c3cad6;--dc:#7d9bff;--wire:#c8cfda;
+  --ran:#18301f;--rb:#232833;--rs:#3a2f17;--rai:#1d2740;--ran-ink:#86e3b0;--rb-ink:#c3c9d4;--rs-ink:#f3c56b;--rai-ink:#a9c4ff;
+}}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --page:#11141a;--panel:#181c24;--panel-2:#1f242d;--ink:#e6e9ef;--ink-2:#c3c9d4;--muted:#98a2b3;--rule:#2b313c;--rule-2:#3d4553;--focus:#8ea2ff;
+  --fw:#3cc47c;--fw-tint:#18301f;--fw-ink:#86e3b0;--rv:#ff6a5f;--rv-tint:#3b2020;--rv-ink:#ffa39c;--eq:#98a2b3;--eq-tint:#232833;--eq-ink:#c3c9d4;
+  --plot-bg:#141820;--axis:#c3cad6;--dc:#7d9bff;--wire:#c8cfda;
+  --ran:#18301f;--rb:#232833;--rs:#3a2f17;--rai:#1d2740;--ran-ink:#86e3b0;--rb-ink:#c3c9d4;--rs-ink:#f3c56b;--rai-ink:#a9c4ff;
+}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--page);color:var(--ink);font:400 15px/1.45 var(--font);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+sub,sup{font-size:.72em;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.26em}sup{top:-.45em}
+.app{max-width:1500px;margin:0 auto;padding:14px clamp(10px,1.6vw,22px) 20px}
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 28px;margin-bottom:12px}
+h1{margin:0;font-size:clamp(22px,2.1vw,30px);line-height:1.12;font-weight:600;letter-spacing:-.012em}
+.lede{margin:5px 0 0;color:var(--muted);max-width:80ch}
+.params{margin:0;padding:6px 12px;border:1px solid var(--rule-2);border-radius:8px;background:var(--panel);font-weight:500;color:var(--ink-2);white-space:nowrap}
+.grid{display:grid;gap:14px;grid-template-columns:minmax(0,1fr) minmax(330px,410px);align-items:start}
+@media (max-width:1060px){.grid{grid-template-columns:1fr}}
+.pane{background:var(--panel);border:1px solid var(--rule);border-radius:10px;min-width:0}
+.bar{padding:10px 14px 4px}
+h2{margin:0;font-size:16px;font-weight:600;line-height:1.3}
+h3{margin:0 0 7px;font-size:14px;font-weight:600;color:var(--ink-2)}
+.figs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:10px;padding:6px 12px 12px}
+@media (max-width:760px){.figs{grid-template-columns:1fr}}
+.fig{margin:0}
+.fig figcaption{font-size:13px;color:var(--muted);margin-top:4px}
+svg{display:block;width:100%;height:auto}
+.side{padding:12px 14px 14px;display:flex;flex-direction:column;gap:14px}
+.status{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;font-weight:600}
+.status i{width:12px;height:12px;border-radius:50%;flex:none;background:currentColor}
+.status[data-r="RAN"]{background:var(--ran);color:var(--ran-ink)}
+.status[data-r="RB"]{background:var(--rb);color:var(--rb-ink)}
+.status[data-r="RS"]{background:var(--rs);color:var(--rs-ink)}
+.status[data-r="RAI"]{background:var(--rai);color:var(--rai-ink)}
+.status small{display:block;font-weight:400;color:var(--ink-2)}
+.ctl{display:grid;grid-template-columns:auto 1fr auto;gap:6px 10px;align-items:center}
+.ctl label{font-weight:500}
+.ctl output{min-width:5.2em;text-align:right;font-weight:500}
+input[type=range]{width:100%;accent-color:var(--focus)}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.num{background:var(--panel-2);border:1px solid var(--rule);border-radius:8px;padding:7px 9px}
+.num .k{display:block;font-size:13px;color:var(--muted)}
+.num .v{font-size:18px;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.btn{font:inherit;font-size:13.5px;padding:5px 10px;border-radius:7px;border:1px solid var(--rule-2);background:var(--panel);color:var(--ink);cursor:pointer}
+.btn:hover{background:var(--panel-2)}
+.btn:focus-visible,input:focus-visible,svg:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.calc{background:var(--panel-2);border:1px solid var(--rule);border-radius:8px;padding:9px 11px;font-size:14px}
+.calc p{margin:0 0 5px}.calc p:last-child{margin:0}
+.note{margin:6px 0 0;font-size:13px;color:var(--muted)}
+.foot{margin-top:12px;font-size:13px;color:var(--muted)}
+.foot p{margin:3px 0}
+kbd{font:inherit;font-size:12px;border:1px solid var(--rule-2);border-bottom-width:2px;border-radius:4px;padding:0 4px;background:var(--panel)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="top">
+  <div>
+    <h1>Tranzistorul bipolar npn: regiunile de funcționare</h1>
+    <p class="lede">Prelegerea 6, secțiunile 6.2–6.7: modelul Ebers–Moll. Tensiunile aplicate celor două joncțiuni stabilesc regiunea de funcționare și curenții prin terminale.</p>
+  </div>
+  <p class="params">I<sub>S</sub> = 10<sup>−15</sup> A, T = 300 K: V<sub>T</sub> = 25.9 mV</p>
+</header>
+<main class="grid">
+  <section class="pane" aria-label="Modelul Ebers–Moll și planul tensiunilor de pe joncțiuni">
+    <div class="bar"><h2>Modelul Ebers–Moll și planul (V<sub>BE</sub>, V<sub>BC</sub>)</h2></div>
+    <div class="figs">
+      <figure class="fig">
+        <svg id="em" viewBox="0 0 420 400" role="img" aria-label="Modelul Ebers–Moll cu valorile curenților"></svg>
+        <figcaption>Diodele sunt verzi când joncțiunea e polarizată direct și roșii când e polarizată invers; sursele comandate se îngroașă cu valoarea curentului.</figcaption>
+      </figure>
+      <figure class="fig">
+        <svg id="plane" viewBox="0 0 470 400" tabindex="0" role="img" aria-label="Planul tensiunilor V_BE și V_BC împărțit în cele patru regiuni de funcționare; punctul se poate trage cu mouse-ul"></svg>
+        <figcaption>Trageți punctul în plan sau folosiți cursoarele. Liniile întrerupte unesc punctele cu același V<sub>CE</sub> = V<sub>BE</sub> − V<sub>BC</sub>. Pentru claritate, axa V<sub>BC</sub> are scări diferite pentru valorile pozitive și negative.</figcaption>
+      </figure>
+    </div>
+  </section>
+  <aside class="pane side" aria-label="Comenzi și rezultate">
+    <div class="status" id="status" data-r="RAN" aria-live="polite"><i></i><span id="statusTxt"></span></div>
+    <div class="ctl">
+      <label for="sBE">V<sub>BE</sub></label><input type="range" id="sBE" min="-1" max="0.85" step="0.005" value="0.65"><output id="oBE"></output>
+      <label for="sBC">V<sub>BC</sub></label><input type="range" id="sBC" min="-5" max="0.85" step="0.005" value="-2"><output id="oBC"></output>
+    </div>
+    <div class="keys">
+      <div class="num"><span class="k">I<sub>C</sub></span><span class="v" id="kC">–</span></div>
+      <div class="num"><span class="k">I<sub>B</sub></span><span class="v" id="kB">–</span></div>
+      <div class="num"><span class="k">I<sub>E</sub></span><span class="v" id="kE">–</span></div>
+      <div class="num"><span class="k">V<sub>CE</sub></span><span class="v" id="kCE">–</span></div>
+      <div class="num" style="grid-column:span 2"><span class="k">I<sub>C</sub>/I<sub>B</sub></span><span class="v" id="kR">–</span></div>
+    </div>
+    <div><h3>Scenarii</h3><div class="chips" id="chips"></div></div>
+    <div><h3>Relații din curs</h3><div class="calc" id="calc"></div><p class="note" id="note"></p></div>
+    <div><h3>Caracteristica de ieșire I<sub>C</sub> = f(V<sub>CE</sub>), la V<sub>BE</sub> constant</h3>
+      <svg id="out" viewBox="0 0 400 230" role="img" aria-label="Caracteristica de ieșire a tranzistorului pentru V_BE curent și punctul de funcționare"></svg></div>
+    <div class="ctl">
+      <label for="sBF">β<sub>F</sub></label><input type="range" id="sBF" min="20" max="300" step="1" value="99"><output id="oBF"></output>
+      <label for="sBR">β<sub>R</sub></label><input type="range" id="sBR" min="0.5" max="5" step="0.1" value="1.5"><output id="oBR"></output>
+    </div>
+  </aside>
+</main>
+<footer class="foot">
+  <p>Taste, cu planul selectat: <kbd>←</kbd> <kbd>→</kbd> modifică V<sub>BE</sub>, <kbd>↑</kbd> <kbd>↓</kbd> modifică V<sub>BC</sub>; cu <kbd>Shift</kbd>, pași mai mari.</p>
+  <p>Model Ebers–Moll cu trei parametri (I<sub>S</sub>, β<sub>F</sub>, β<sub>R</sub>), ca în curs: fără efect Early, fără rezistențe serie și fără efecte de nivel mare de injecție. Peste circa 0.8 V pe o joncțiune polarizată direct, curenții calculați devin mai mari decât ar suporta un tranzistor real de semnal mic.</p>
+  <p><a href="../" style="color:inherit">Dispozitive electronice: toate materialele interactive</a></p>
+</footer>
+</div>
+<script>
+(function(){
+"use strict";
+const IS=1e-15, VT=0.02585;
+const S={VBE:0.65,VBC:-2,BF:99,BR:1.5};
+const $=id=>document.getElementById(id);
+const NS="http://www.w3.org/2000/svg";
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+function em(VBE,VBC,BF,BR){
+  const aF=BF/(1+BF), aR=BR/(1+BR);
+  const IDE=IS/aF*(Math.exp(VBE/VT)-1), IDC=IS/aR*(Math.exp(VBC/VT)-1);
+  const IC=aF*IDE-IDC, IE=IDE-aR*IDC, IB=IE-IC;
+  return {aF,aR,IDE,IDC,IC,IE,IB};
+}
+function region(VBE,VBC){
+  if(VBE>0&&VBC<=0) return "RAN";
+  if(VBE<=0&&VBC<=0) return "RB";
+  if(VBE>0&&VBC>0) return "RS";
+  return "RAI";
+}
+const NAMES={RAN:"regiunea activă normală (RAN)",RB:"regiunea de blocare (RB)",RS:"regiunea de saturație (RS)",RAI:"regiunea activă inversată (RAI)"};
+const POL={RAN:"joncțiunea emitoare polarizată direct, joncțiunea colectoare polarizată invers",
+           RB:"ambele joncțiuni polarizate invers",RS:"ambele joncțiuni polarizate direct",
+           RAI:"joncțiunea emitoare polarizată invers, joncțiunea colectoare polarizată direct"};
+function fmt(x,d){return x.toFixed(d).replace('-','−');}
+function si(x,u){
+  const a=Math.abs(x);
+  if(a<1e-18) return "0 "+u;
+  const P=[[1,""],[1e-3,"m"],[1e-6,"µ"],[1e-9,"n"],[1e-12,"p"],[1e-15,"f"],[1e-18,"a"]];
+  for(const [m,p] of P){ if(a>=m*0.9995){ const v=x/m; const d=Math.abs(v)>=100?0:Math.abs(v)>=10?1:2; return fmt(v,d)+" "+p+u; } }
+  return fmt(x/1e-18,2)+" a"+u;
+}
+function el(tag,attrs,parent,text){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(text!=null)e.textContent=text;if(parent)parent.appendChild(e);return e;}
+function txt(parent,x,y,html,opt={}){
+  const t=el("text",{x,y,"font-size":opt.size||14,"text-anchor":opt.anchor||"start",fill:opt.fill||css("--ink"),"font-family":"inherit","font-weight":opt.weight||400},parent);
+  // mini-markup: X_{ab}
+  html.split(/(_\{[^}]*\})/).forEach(seg=>{ if(!seg)return;
+    const m=seg.match(/^_\{([^}]*)\}$/);
+    if(m){ el("tspan",{"baseline-shift":"sub","font-size":(opt.size||14)*0.72},t,m[1]); }
+    else el("tspan",{},t,seg);
+  });
+  return t;
+}
+
+/* ---------- modelul Ebers–Moll ---------- */
+function drawEM(r){
+  const s=$("em"); s.innerHTML="";
+  const wire=css("--wire"), fw=css("--fw"), rv=css("--rv"), muted=css("--muted");
+  const xD=165,xS=265,yC=70,yB=200,yE=330,xB=40;
+  const L=(pts,c=wire,w=2)=>el("path",{d:"M"+pts.map(p=>p.join(",")).join(" L"),fill:"none",stroke:c,"stroke-width":w},s);
+  // conexiuni
+  L([[210,22],[210,yC]]); L([[xD,yC],[xS,yC]]); L([[xD,yE],[xS,yE]]); L([[210,yE],[210,378]]);
+  L([[xB,yB],[xS,yB]]);
+  el("circle",{cx:210,cy:18,r:5,fill:"none",stroke:wire,"stroke-width":2},s);
+  el("circle",{cx:210,cy:382,r:5,fill:"none",stroke:wire,"stroke-width":2},s);
+  el("circle",{cx:xB-5,cy:yB,r:5,fill:"none",stroke:wire,"stroke-width":2},s);
+  for(const p of [[210,yC],[210,yE],[xD,yB],[xS,yB]]) el("circle",{cx:p[0],cy:p[1],r:3.5,fill:wire},s);
+  txt(s,224,22,"C",{weight:600,size:16}); txt(s,224,392,"E",{weight:600,size:16}); txt(s,xB-12,yB-12,"B",{weight:600,size:16,anchor:"end"});
+  // diode: D_C (anod la nodul bazei, catod spre C), D_E (anod la nodul bazei, catod spre E)
+  function diode(x,y1,y2,up,on,label,val){
+    const c=on?fw:rv, ym=(y1+y2)/2;
+    L([[x,y1],[x,ym-12]],wire); L([[x,ym+12],[x,y2]],wire);
+    const tri=up?[[x-12,ym+10],[x+12,ym+10],[x,ym-10]]:[[x-12,ym-10],[x+12,ym-10],[x,ym+10]];
+    el("path",{d:"M"+tri.map(p=>p.join(",")).join(" L")+"Z",fill:c,"fill-opacity":on?0.85:0.18,stroke:c,"stroke-width":2},s);
+    const yb=up?ym-10:ym+10; L([[x-13,yb],[x+13,yb]],c,3);
+    txt(s,x-20,ym-2,label,{anchor:"end",size:15,weight:600,fill:c});
+    txt(s,x-20,ym+16,val,{anchor:"end",size:13,fill:muted});
+  }
+  diode(xD,yC,yB,true,S.VBC>0,"D_{C}","I_{DC} = "+si(r.IDC,"A"));
+  diode(xD,yB,yE,false,S.VBE>0,"D_{E}","I_{DE} = "+si(r.IDE,"A"));
+  // surse comandate
+  const mag=v=>Math.max(1.5,Math.min(5,1.5+Math.log10(Math.abs(v)/1e-12+1)*0.45));
+  function src(x,y1,y2,down,label,val){
+    const ym=(y1+y2)/2, w=mag(val);
+    L([[x,y1],[x,ym-18]]); L([[x,ym+18],[x,y2]]);
+    el("path",{d:`M${x},${ym-18} L${x+16},${ym} L${x},${ym+18} L${x-16},${ym} Z`,fill:css("--panel"),stroke:css("--dc"),"stroke-width":w},s);
+    const a=down?[[x,ym-9],[x,ym+7]]:[[x,ym+9],[x,ym-7]];
+    L(a,css("--dc"),2);
+    const h=down?`M${x-5},${ym+2} L${x},${ym+9} L${x+5},${ym+2}`:`M${x-5},${ym-2} L${x},${ym-9} L${x+5},${ym-2}`;
+    el("path",{d:h,fill:"none",stroke:css("--dc"),"stroke-width":2},s);
+    txt(s,x+22,ym-2,label,{size:15,weight:600,fill:css("--dc")});
+    txt(s,x+22,ym+16,"= "+si(val,"A"),{size:13,fill:muted});
+  }
+  src(xS,yC,yB,true,"α_{F}·I_{DE}",r.aF*r.IDE);
+  src(xS,yB,yE,false,"α_{R}·I_{DC}",r.aR*r.IDC);
+  // curenții la borne
+  txt(s,198,46,"I_{C} = "+si(r.IC,"A"),{anchor:"end",size:14,weight:600});
+  txt(s,xB+8,yB-10,"I_{B} = "+si(r.IB,"A"),{size:14,weight:600});
+  txt(s,198,360,"I_{E} = "+si(r.IE,"A"),{anchor:"end",size:14,weight:600});
+  el("path",{d:"M204,36 L210,48 L216,36",fill:"none",stroke:wire,"stroke-width":2},s);
+  el("path",{d:`M${xB+60},${yB-6} L${xB+72},${yB} L${xB+60},${yB+6}`,fill:"none",stroke:wire,"stroke-width":2},s);
+  el("path",{d:"M204,352 L210,364 L216,352",fill:"none",stroke:wire,"stroke-width":2},s);
+}
+
+/* ---------- planul (V_BE, V_BC) ---------- */
+const PL={x0:52,x1:455,y0:16,y1:352,vbe:[-1,0.85],vbc:[-5,0.85]};
+const px=v=>PL.x0+(v-PL.vbe[0])/(PL.vbe[1]-PL.vbe[0])*(PL.x1-PL.x0);
+// axa V_BC pe porțiuni: 0…0.85 V ocupă 36 % din înălțime, ca regiunile RS și RAI să fie ușor de explorat
+const YZ=PL.y0+(PL.y1-PL.y0)*0.36;
+const py=v=>v>=0?YZ-v/PL.vbc[1]*(YZ-PL.y0):YZ+v/PL.vbc[0]*(PL.y1-YZ);
+const vy=y=>y<=YZ?(YZ-y)/(YZ-PL.y0)*PL.vbc[1]:(y-YZ)/(PL.y1-YZ)*PL.vbc[0];
+function drawPlane(){
+  const s=$("plane"); s.innerHTML="";
+  const ax=css("--axis"), muted=css("--muted");
+  const X0=px(0),Y0=py(0);
+  const Q=[["RAN",X0,Y0,PL.x1,PL.y1,"--ran","--ran-ink"],["RB",PL.x0,Y0,X0,PL.y1,"--rb","--rb-ink"],["RS",X0,PL.y0,PL.x1,Y0,"--rs","--rs-ink"],["RAI",PL.x0,PL.y0,X0,Y0,"--rai","--rai-ink"]];
+  for(const [n,a,b,c,d,f,k] of Q){
+    el("rect",{x:a,y:b,width:c-a,height:d-b,fill:css(f)},s);
+    txt(s,(a+c)/2,(b+d)/2+7,n,{anchor:"middle",size:20,weight:600,fill:css(k)});
+  }
+  // linii V_CE = const
+  const cl=el("defs",{},s); const cp=el("clipPath",{id:"pc"},cl); el("rect",{x:PL.x0,y:PL.y0,width:PL.x1-PL.x0,height:PL.y1-PL.y0},cp);
+  const g=el("g",{"clip-path":"url(#pc)"},s);
+  for(const vce of [0,0.2,1,2,3,4]){
+    const P=[]; for(let i=0;i<=80;i++){const vbe=-1+1.85*i/80, vbc=vbe-vce; if(vbc>=PL.vbc[0]&&vbc<=PL.vbc[1]) P.push([px(vbe),py(vbc)]);}
+    if(P.length<2) continue;
+    el("path",{d:"M"+P.map(p=>p[0].toFixed(1)+","+p[1].toFixed(1)).join(" L"),fill:"none",stroke:muted,"stroke-width":1,"stroke-dasharray":"4 4"},g);
+    const yR=py(0.85-vce);
+    txt(g,PL.x1-4,Math.min(PL.y1-4,yR+13),"V_{CE} = "+fmt(vce,vce%1?1:0)+" V",{anchor:"end",size:11,fill:muted});
+  }
+  // axe
+  el("line",{x1:PL.x0,y1:Y0,x2:PL.x1,y2:Y0,stroke:ax,"stroke-width":1.5},s);
+  el("line",{x1:X0,y1:PL.y0,x2:X0,y2:PL.y1,stroke:ax,"stroke-width":1.5},s);
+  el("rect",{x:PL.x0,y:PL.y0,width:PL.x1-PL.x0,height:PL.y1-PL.y0,fill:"none",stroke:css("--rule-2")},s);
+  for(const v of [-1,-0.5,0.5]){el("line",{x1:px(v),y1:PL.y1,x2:px(v),y2:PL.y1+5,stroke:ax},s);txt(s,px(v),PL.y1+18,fmt(v,1),{anchor:"middle",size:12,fill:muted});}
+  for(const v of [-5,-4,-3,-2,-1,0.5]){el("line",{x1:PL.x0-5,y1:py(v),x2:PL.x0,y2:py(v),stroke:ax},s);txt(s,PL.x0-8,py(v)+4,fmt(v,v%1?1:0),{anchor:"end",size:12,fill:muted});}
+  txt(s,PL.x1,PL.y1+34,"V_{BE} [V]",{anchor:"end",size:13,fill:ax});
+  txt(s,10,PL.y0+10,"V_{BC} [V]",{size:13,fill:ax});
+  // punctul
+  el("circle",{cx:px(S.VBE),cy:py(S.VBC),r:8,fill:css("--focus"),stroke:css("--panel"),"stroke-width":2.5,id:"pt",style:"cursor:grab"},s);
+}
+
+/* ---------- caracteristica de ieșire ---------- */
+function drawOut(){
+  const s=$("out"); s.innerHTML="";
+  const ax=css("--axis"), muted=css("--muted");
+  const x0=46,x1=390,y0=12,y1=196, vmax=5;
+  const N=240, pts=[];
+  for(let i=0;i<=N;i++){const vce=vmax*i/N; pts.push([vce,em(S.VBE,S.VBE-vce,S.BF,S.BR).IC]);}
+  let imax=Math.max(...pts.map(p=>p[1])), imin=Math.min(0,...pts.map(p=>p[1]));
+  if(imax<=0) imax=1e-15;
+  const span=imax-imin; imax+=span*0.12;
+  const X=v=>x0+v/vmax*(x1-x0), Y=i=>y1-(i-imin)/(imax-imin)*(y1-y0);
+  el("rect",{x:x0,y:y0,width:x1-x0,height:y1-y0,fill:css("--plot-bg"),stroke:css("--rule-2")},s);
+  // limita RAN/RS: V_CE = V_BE
+  if(S.VBE>0&&S.VBE<vmax){ el("line",{x1:X(S.VBE),y1:y0,x2:X(S.VBE),y2:y1,stroke:muted,"stroke-dasharray":"4 4"},s);
+    txt(s,X(S.VBE)+4,y1-6,"RS | RAN",{size:11,fill:muted}); }
+  if(imin<0) el("line",{x1:x0,y1:Y(0),x2:x1,y2:Y(0),stroke:ax,"stroke-width":1},s);
+  el("path",{d:"M"+pts.map(p=>X(p[0]).toFixed(1)+","+Y(p[1]).toFixed(1)).join(" L"),fill:"none",stroke:css("--dc"),"stroke-width":2.2},s);
+  for(const v of [0,1,2,3,4,5]){el("line",{x1:X(v),y1:y1,x2:X(v),y2:y1+4,stroke:ax},s);txt(s,X(v),y1+16,String(v),{anchor:"middle",size:11,fill:muted});}
+  txt(s,x1,y1+30,"V_{CE} [V]",{anchor:"end",size:12,fill:ax});
+  txt(s,x0+4,y0+13,"I_{C}, max. "+si(Math.max(...pts.map(p=>p[1])),"A"),{size:11,fill:muted});
+  const vce=S.VBE-S.VBC;
+  if(vce>=0&&vce<=vmax){ const ic=em(S.VBE,S.VBC,S.BF,S.BR).IC; el("circle",{cx:X(vce),cy:Y(ic),r:5.5,fill:css("--focus"),stroke:css("--panel"),"stroke-width":2},s); }
+  else txt(s,(x0+x1)/2,(y0+y1)/2,"punctul de funcționare are V_{CE} în afara intervalului 0 … 5 V",{anchor:"middle",size:11.5,fill:muted});
+}
+
+/* ---------- panoul lateral ---------- */
+function update(){
+  const r=em(S.VBE,S.VBC,S.BF,S.BR), reg=region(S.VBE,S.VBC);
+  $("oBE").textContent=fmt(S.VBE,3)+" V"; $("oBC").textContent=fmt(S.VBC,3)+" V";
+  $("oBF").textContent=S.BF; $("oBR").textContent=fmt(S.BR,1);
+  $("sBE").value=S.VBE; $("sBC").value=S.VBC;
+  const st=$("status"); st.dataset.r=reg;
+  $("statusTxt").innerHTML=NAMES[reg].charAt(0).toUpperCase()+NAMES[reg].slice(1)+"<small>"+POL[reg]+"</small>";
+  $("kC").textContent=si(r.IC,"A"); $("kB").textContent=si(r.IB,"A"); $("kE").textContent=si(r.IE,"A");
+  $("kCE").textContent=fmt(S.VBE-S.VBC,3)+" V";
+  $("kR").textContent=(reg!=="RB"&&Math.abs(r.IB)>1e-21)?fmt(r.IC/r.IB,2):"–";
+  const c=$("calc"), n=$("note"); let h="", note="";
+  const eB=Math.exp(S.VBE/VT), eC=Math.exp(S.VBC/VT);
+  if(reg==="RAN"){
+    h+=`<p>I<sub>C</sub> ≈ I<sub>S</sub>·e<sup>V<sub>BE</sub>/V<sub>T</sub></sup> = ${si(IS*eB,"A")}</p>`;
+    h+=`<p>I<sub>B</sub> ≈ I<sub>C</sub>/β<sub>F</sub> = ${si(IS*eB/S.BF,"A")}, I<sub>E</sub> = (β<sub>F</sub> + 1)·I<sub>B</sub> = ${si(IS*eB*(S.BF+1)/S.BF,"A")}</p>`;
+    h+=`<p>I<sub>C</sub>/I<sub>B</sub> = ${fmt(r.IC/r.IB,2)} ≈ β<sub>F</sub> = ${S.BF}</p>`;
+    note="Modificați V<sub>BC</sub> în RAN: curenții practic nu se schimbă (nu depind de V<sub>BC</sub>, deci nici de V<sub>CE</sub>).";
+    if(S.VBE<0.45) note="Joncțiunea emitoare e polarizată direct, dar sub circa 0.5 V curenții sunt încă neglijabili.";
+  } else if(reg==="RB"){
+    h+=`<p>e<sup>V<sub>BE</sub>/V<sub>T</sub></sup> ≪ 1 și e<sup>V<sub>BC</sub>/V<sub>T</sub></sup> ≪ 1</p>`;
+    h+=`<p>I<sub>C</sub> ≈ I<sub>S</sub>/β<sub>R</sub> = ${si(IS/S.BR,"A")}, I<sub>B</sub> ≈ −I<sub>S</sub>(1/β<sub>F</sub> + 1/β<sub>R</sub>) = ${si(-IS*(1/S.BF+1/S.BR),"A")}</p>`;
+    note="Curenții sunt de ordinul lui I<sub>S</sub>, practic nuli: tranzistorul se comportă ca un comutator deschis.";
+  } else if(reg==="RS"){
+    const bf=r.IC/r.IB;
+    h+=`<p>β<sub>forțat</sub> = I<sub>C</sub>/I<sub>B</sub> = ${fmt(bf,2)} &lt; β<sub>F</sub> = ${S.BF}</p>`;
+    h+=`<p>V<sub>CE</sub> = V<sub>BE</sub> − V<sub>BC</sub> = ${fmt(S.VBE-S.VBC,3)} V</p>`;
+    h+=`<p>I<sub>C</sub> = I<sub>C</sub>|<sub>RAN</sub>·(e<sup>V<sub>CE</sub>/V<sub>T</sub></sup> − (1+β<sub>R</sub>)/β<sub>R</sub>)/(e<sup>V<sub>CE</sub>/V<sub>T</sub></sup> + β<sub>F</sub>/β<sub>R</sub>)</p>`;
+    note="În saturație V<sub>CE</sub> e mic, iar raportul I<sub>C</sub>/I<sub>B</sub> scade sub β<sub>F</sub>: baza primește mai mult curent decât e nevoie pentru I<sub>C</sub>.";
+  } else {
+    h+=`<p>−I<sub>E</sub> ≈ I<sub>S</sub>·e<sup>V<sub>BC</sub>/V<sub>T</sub></sup> = ${si(IS*eC,"A")}</p>`;
+    h+=`<p>−I<sub>E</sub>/I<sub>B</sub> = ${Math.abs(r.IB)>1e-21?fmt(-r.IE/r.IB,2):"–"} ≈ β<sub>R</sub> = ${fmt(S.BR,1)}</p>`;
+    note="Emitorul și colectorul își schimbă rolurile; amplificarea în curent, β<sub>R</sub>, este mult mai mică decât β<sub>F</sub>.";
+  }
+  c.innerHTML=h; n.innerHTML=note;
+  drawEM(r); drawPlane(); drawOut();
+}
+
+/* ---------- interacțiuni ---------- */
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const snap=v=>Math.round(v/0.005)*0.005;
+$("sBE").addEventListener("input",e=>{S.VBE=+e.target.value;update();});
+$("sBC").addEventListener("input",e=>{S.VBC=+e.target.value;update();});
+$("sBF").addEventListener("input",e=>{S.BF=+e.target.value;update();});
+$("sBR").addEventListener("input",e=>{S.BR=+e.target.value;update();});
+const pl=$("plane"); let drag=false;
+function fromEvent(e){
+  const r=pl.getBoundingClientRect(), k=470/r.width;
+  const x=(e.clientX-r.left)*k, y=(e.clientY-r.top)*k;
+  S.VBE=snap(clamp(PL.vbe[0]+(x-PL.x0)/(PL.x1-PL.x0)*(PL.vbe[1]-PL.vbe[0]),PL.vbe[0],PL.vbe[1]));
+  S.VBC=snap(clamp(vy(y),PL.vbc[0],PL.vbc[1]));
+  update();
+}
+pl.addEventListener("pointerdown",e=>{drag=true;pl.setPointerCapture(e.pointerId);fromEvent(e);});
+pl.addEventListener("pointermove",e=>{if(drag)fromEvent(e);});
+pl.addEventListener("pointerup",()=>{drag=false;});
+pl.addEventListener("keydown",e=>{
+  const st=e.shiftKey?0.05:0.005, sc=e.shiftKey?0.25:0.025;
+  if(e.key==="ArrowRight")S.VBE=clamp(S.VBE+st,PL.vbe[0],PL.vbe[1]);
+  else if(e.key==="ArrowLeft")S.VBE=clamp(S.VBE-st,PL.vbe[0],PL.vbe[1]);
+  else if(e.key==="ArrowUp")S.VBC=clamp(S.VBC+sc,PL.vbc[0],PL.vbc[1]);
+  else if(e.key==="ArrowDown")S.VBC=clamp(S.VBC-sc,PL.vbc[0],PL.vbc[1]);
+  else return;
+  e.preventDefault(); S.VBE=snap(S.VBE); S.VBC=snap(S.VBC); update();
+});
+const SC=[["RAN tipic",0.65,-2],["La limita RAN/RS",0.65,0],["Saturație",0.7,0.62],["Blocare",-0.5,-3],["RAI",-1,0.65]];
+const ch=$("chips");
+for(const [n,a,b] of SC){const bt=document.createElement("button");bt.className="btn";bt.type="button";bt.textContent=n;
+  bt.addEventListener("click",()=>{S.VBE=a;S.VBC=b;update();});ch.appendChild(bt);}
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change",update);
+update();
+})();
+</script>
+</body>
+</html>
