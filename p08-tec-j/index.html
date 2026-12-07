@@ -279,8 +279,8 @@ const sv = {
   dot: (x, y) => `<circle class="f" cx="${x}" cy="${y}" r="3"/>`,
   term: (x, y) => `<circle class="w" cx="${x}" cy="${y}" r="3.5" style="fill:var(--panel)"/>`,
   t: (x, y, s, a, cls) => `<text x="${x}" y="${y}" text-anchor="${a || 'start'}"${cls ? ` class="${cls}"` : ''}>${s.replace(/_\{([^}]*)\}/g, '<tspan font-size="10" dy="3">$1</tspan><tspan dy="-3">​</tspan>')}</text>`,
-  rv: (x, y, lab, left) => `<path class="w" d="M ${x},${y - 22} l 0,4 l -7,3 l 14,6 l -14,6 l 14,6 l -14,6 l 7,3 l 0,4"/>` + (lab ? sv.t(x + (left ? -12 : 12), y + 4, lab, left ? 'end' : 'start') : ''),
-  rh: (x, y, lab) => `<path class="w" d="M ${x - 22},${y} l 4,0 l 3,-7 l 6,14 l 6,-14 l 6,14 l 6,-14 l 3,7 l 4,0"/>` + (lab ? sv.t(x, y - 12, lab, 'middle') : ''),
+  rv: (x, y, lab, left) => `<path class="w" d="M ${x},${y - 22} l 0,4 l -7,3 l 14,6 l -14,6 l 14,6 l -14,6 l 14,6 l -7,3 l 0,4"/>` + (lab ? sv.t(x + (left ? -12 : 12), y + 4, lab, left ? 'end' : 'start') : ''),
+  rh: (x, y, lab) => `<path class="w" d="M ${x - 22},${y} l 4,0 l 3,-7 l 6,14 l 6,-14 l 6,14 l 6,-14 l 6,14 l 3,-7 l 4,0"/>` + (lab ? sv.t(x, y - 12, lab, 'middle') : ''),
   gnd: (x, y) => `<path class="w" d="M ${x},${y} l 0,8 M ${x - 10},${y + 8} l 20,0 M ${x - 6},${y + 12} l 12,0 M ${x - 2},${y + 16} l 4,0"/>`,
   npn: (x, y) => `<path class="w" d="M ${x - 20},${y} L ${x},${y} M ${x},${y - 13} L ${x},${y + 13} M ${x},${y - 6} L ${x + 16},${y - 18} M ${x},${y + 6} L ${x + 16},${y + 18}"/><path class="f" d="M ${x + 16},${y + 18} l -9.5,-2.5 l 4.5,-6 Z"/>`,
   vdc: (x, y, lab, left, flip) => `<path class="w" d="M ${x},${y - 20} L ${x},${y - 4} M ${x - (flip ? 5 : 10)},${y - 4} l ${flip ? 10 : 20},0 M ${x - (flip ? 10 : 5)},${y + 4} l ${flip ? 20 : 10},0 M ${x},${y + 4} L ${x},${y + 20}"/>` + (lab ? sv.t(x + (left ? -15 : 15), y + 4, lab, left ? 'end' : 'start') : ''),
@@ -325,8 +325,8 @@ function drawSch() {
   s += `<rect x="105" y="34" width="70" height="20" style="fill:var(--st-tint);stroke:var(--wire);stroke-width:1.2"/><rect x="105" y="212" width="70" height="20" style="fill:var(--st-tint);stroke:var(--wire);stroke-width:1.2"/></g>`;
   s += `<rect x="40" y="${yD}" width="36" height="${yS - yD}" style="fill:var(--rv-tint);stroke:var(--wire);stroke-width:1.2"/><rect x="204" y="${yD}" width="36" height="${yS - yD}" style="fill:var(--rv-tint);stroke:var(--wire);stroke-width:1.2"/>`;
   s += `<path style="stroke:var(--ink-2);stroke-width:6;fill:none" d="M 120,31 l 40,0 M 120,235 l 40,0 M 37,118 l 0,30 M 243,118 l 0,30"/>`;
-  s += sv.w([[140, 28], [140, 14]]) + sv.term(140, 10) + sv.t(126, 16, 'D', 'end') + sv.w([[140, 238], [140, 248]]) + sv.term(140, 252) + sv.t(126, 256, 'S', 'end');
-  s += sv.w([[34, 133], [18, 133]]) + sv.term(14, 133) + sv.t(14, 120, 'G', 'middle') + sv.w([[246, 133], [262, 133]]) + sv.term(266, 133) + sv.t(266, 120, 'G', 'middle');
+  s += sv.w([[140, 31], [140, 14]]) + sv.term(140, 10) + sv.t(126, 16, 'D', 'end') + sv.w([[140, 235], [140, 248]]) + sv.term(140, 252) + sv.t(126, 256, 'S', 'end');
+  s += sv.w([[37, 133], [18, 133]]) + sv.term(14, 133) + sv.t(14, 120, 'G', 'middle') + sv.w([[243, 133], [262, 133]]) + sv.term(266, 133) + sv.t(266, 120, 'G', 'middle');
   s += sv.t(140, 48, 'n⁺', 'middle') + sv.t(140, 227, 'n⁺', 'middle') + sv.t(58, 137, 'p⁺', 'middle') + sv.t(222, 137, 'p⁺', 'middle') + sv.t(50, 51, 'n') + sv.t(152, 16, 'I_{D} = ' + fmt(r.id, 2) + ' mA');
   if (r.reg !== 'RB' && 1 - r.w(0) > 0.14) s += `<g transform="rotate(-90 144 150)">` + sv.t(144, 150, 'canal n', 'middle') + '</g>';
   // explicații
