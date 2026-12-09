@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Senzorul de culoare: de la lumină la codul RGB</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+  --font:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  color-scheme:light;
+  --page:#eceff3;--panel:#ffffff;--panel-2:#f4f6f8;--ink:#1a2130;--ink-2:#3a4354;--muted:#5b6577;--rule:#d7dce3;--rule-2:#bcc4cf;--focus:#3451c6;
+  --fw:#1f8b51;--fw-tint:#e0f2e7;--fw-ink:#146a3c;--rv:#cc3a31;--rv-tint:#fbe4e2;--rv-ink:#9f261f;--eq:#5b6577;--eq-tint:#eef1f5;--eq-ink:#3a4354;
+  --plot-bg:#ffffff;--axis:#283041;--grid:#e3e7ec;
+  --vo:#2f5bd3;--vi:#7b8494;--id:#cc3a31;--il:#1f8b51;--cond:#fdf1d8;--wire:#212938;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  color-scheme:dark;
+  --page:#11141a;--panel:#181c24;--panel-2:#1f242d;--ink:#e6e9ef;--ink-2:#c3c9d4;--muted:#98a2b3;--rule:#2b313c;--rule-2:#3d4553;--focus:#8ea2ff;
+  --fw:#3cc47c;--fw-tint:#18301f;--fw-ink:#86e3b0;--rv:#ff6a5f;--rv-tint:#3b2020;--rv-ink:#ffa39c;--eq:#98a2b3;--eq-tint:#232833;--eq-ink:#c3c9d4;
+  --plot-bg:#141820;--axis:#c3cad6;--grid:#262c37;
+  --vo:#7d9bff;--vi:#8791a2;--id:#ff6a5f;--il:#3cc47c;--cond:#33301f;--wire:#c8cfda;
+}}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --page:#11141a;--panel:#181c24;--panel-2:#1f242d;--ink:#e6e9ef;--ink-2:#c3c9d4;--muted:#98a2b3;--rule:#2b313c;--rule-2:#3d4553;--focus:#8ea2ff;
+  --fw:#3cc47c;--fw-tint:#18301f;--fw-ink:#86e3b0;--rv:#ff6a5f;--rv-tint:#3b2020;--rv-ink:#ffa39c;--eq:#98a2b3;--eq-tint:#232833;--eq-ink:#c3c9d4;
+  --plot-bg:#141820;--axis:#c3cad6;--grid:#262c37;
+  --vo:#7d9bff;--vi:#8791a2;--id:#ff6a5f;--il:#3cc47c;--cond:#33301f;--wire:#c8cfda;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--page);color:var(--ink);font:400 15px/1.45 var(--font);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+sub,sup{font-size:.72em;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.26em}sup{top:-.45em}
+.app{max-width:1720px;margin:0 auto;padding:14px clamp(10px,1.6vw,22px) 20px}
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 28px;margin-bottom:12px}
+h1{margin:0;font-size:clamp(22px,2.1vw,30px);line-height:1.12;font-weight:600;letter-spacing:-.012em}
+.lede{margin:5px 0 0;color:var(--muted);max-width:86ch}
+.params{margin:0;padding:6px 12px;border:1px solid var(--rule-2);border-radius:8px;background:var(--panel);font-weight:500;color:var(--ink-2);white-space:nowrap}
+.grid{display:grid;gap:14px;grid-template-columns:minmax(0,1fr) minmax(340px,430px);align-items:start}
+@media (min-width:1061px){.side{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow-y:auto}}
+.pane{background:var(--panel);border:1px solid var(--rule);border-radius:10px;min-width:0}
+.bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;padding:10px 14px 6px}
+h2{margin:0;font-size:16px;font-weight:600;line-height:1.3}
+h3{margin:0 0 7px;font-size:14px;font-weight:600;color:var(--ink-2)}
+.anim,.tools{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.tools{padding:8px 14px 12px}
+.cv{position:relative}.cv canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y}
+.stagecv{aspect-ratio:1.75/1;margin:0 6px}
+.sch{display:block;width:min(100%,600px);height:auto;margin:2px auto 0;padding:0 10px}
+.sch .w{stroke:var(--wire);stroke-width:1.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.sch .f{fill:var(--wire);stroke:none}
+.sch text{fill:var(--ink);font:500 13px var(--font)}
+.sch .ar{stroke:var(--muted);stroke-width:1.3;fill:none}.sch .arh{fill:var(--muted)}
+.sch .d .w{stroke:var(--wire)}.sch .d.on .w{stroke:var(--id);stroke-width:2.4}.sch .d.on .tri{fill:var(--id)}
+.sch .tri{fill:var(--panel)}
+.btn{appearance:none;font:inherit;font-size:13.5px;font-weight:500;line-height:1.2;color:var(--ink);background:var(--panel);border:1px solid var(--rule-2);border-radius:6px;padding:6px 11px;cursor:pointer;white-space:nowrap}
+.btn:hover{background:var(--panel-2)}
+.btn[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--panel)}
+.seg{display:inline-flex}.seg .btn{border-radius:0;margin-left:-1px}.seg .btn:first-child{border-radius:6px 0 0 6px;margin-left:0}.seg .btn:last-child{border-radius:0 6px 6px 0}
+:focus-visible{outline:2.5px solid var(--focus);outline-offset:2px}
+.side{display:flex;flex-direction:column}
+.side>*{padding:10px 16px;border-top:1px solid var(--rule)}
+.side>:first-child{border-top:0}
+[data-st="fw"]{--st:var(--fw);--st-tint:var(--fw-tint);--st-ink:var(--fw-ink)}
+[data-st="rv"]{--st:var(--rv);--st-tint:var(--rv-tint);--st-ink:var(--rv-ink)}
+[data-st="eq"]{--st:var(--eq);--st-tint:var(--eq-tint);--st-ink:var(--eq-ink)}
+.status{display:flex;align-items:center;gap:10px;padding:11px 16px!important;font-weight:600;font-size:15.5px;line-height:1.3;color:var(--st-ink);background:var(--st-tint);border-radius:10px 10px 0 0}
+.status i{flex:none;width:14px;height:14px;border-radius:50%;background:var(--st)}
+.src-head{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.src-name{display:flex;flex-direction:column;margin-right:auto;line-height:1.2}
+.src-name b{font-size:17px;font-weight:600}.src-name span{font-size:12.5px;color:var(--muted)}
+.src-ctl{display:flex;align-items:center;gap:8px;margin-left:auto}
+.src-val{font-size:22px;font-weight:600;min-width:5.6em;text-align:right;letter-spacing:-.01em}
+.src-val small{font-size:14px;font-weight:500;color:var(--muted);margin-left:4px}
+.src-val.sm{font-size:18px;min-width:5em}
+.step{width:32px;height:32px;padding:0;font-size:19px;display:inline-grid;place-items:center}
+.src+.src{margin-top:6px}
+.slider{position:relative;padding:8px 0 20px}
+.ticks{position:absolute;left:0;right:0;bottom:0;height:16px;font-size:11.5px;color:var(--muted)}
+.ticks span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+input[type=range]{-webkit-appearance:none;appearance:none;display:block;width:100%;height:12px;border-radius:6px;background:var(--rule-2);margin:0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:12px;background:transparent;border-radius:6px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;box-sizing:border-box;width:22px;height:22px;margin-top:-5px;border-radius:50%;background:var(--panel);border:3px solid var(--ink)}
+input[type=range]::-moz-range-track{height:12px;background:transparent;border:0}
+input[type=range]::-moz-range-thumb{box-sizing:border-box;width:22px;height:22px;border-radius:50%;background:var(--panel);border:3px solid var(--ink)}
+.keys{display:flex;flex-wrap:wrap;gap:2px 22px}
+.num{display:flex;align-items:baseline;gap:6px}
+.num .k{font-size:15px;font-weight:600;color:var(--ink-2)}.num .v{font-size:26px;font-weight:600;letter-spacing:-.01em}.num .u{font-size:14px;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips .btn{border-radius:999px;padding:5px 12px}
+.calc{display:grid;gap:7px;font-size:14px}
+.calc .g b{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:1px}
+.calc .f{color:var(--ink)}
+.note{margin:8px 0 0;font-size:14px;color:var(--ink-2)}
+.lim{display:grid;gap:8px;font-size:14px}
+.lim .row{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:baseline}
+.lim .row b{font-weight:600}.lim .row span{color:var(--muted)}
+.lim .val{font-weight:600;color:var(--st-ink)}
+.meter{grid-column:1/-1;height:8px;border-radius:4px;background:var(--panel-2);border:1px solid var(--rule);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--st);border-radius:3px}
+.foot{margin-top:12px;color:var(--muted);font-size:13px;display:grid;gap:4px;max-width:125ch}
+.foot p{margin:0}
+kbd{font:inherit;font-size:12px;border:1px solid var(--rule-2);border-bottom-width:2px;border-radius:4px;padding:0 5px;background:var(--panel)}
+@media (max-width:1060px){.grid{grid-template-columns:minmax(0,1fr)}.stagecv{aspect-ratio:1.45/1}}
+@media (max-width:560px){.stagecv{aspect-ratio:.95/1;margin:0}.params{white-space:normal}}
+.cv2{aspect-ratio:1.5/1}
+.keys .num.main .v{color:var(--st-ink)}
+.status small{display:block;font-weight:400;font-size:13px;color:var(--ink-2)}
+[data-st="wa"]{--st:#b07800;--st-tint:#fdf0d8;--st-ink:#7a5300}
+[data-st="bl"]{--st:#2a479c;--st-tint:#e6ecfa;--st-ink:#2a479c}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) [data-st="wa"]{--st:#f3c56b;--st-tint:#3a2f17;--st-ink:#f3c56b}:root:not([data-theme="light"]) [data-st="bl"]{--st:#a9c4ff;--st-tint:#1d2740;--st-ink:#a9c4ff}}
+.sch svg{display:block;width:100%;height:auto}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px}
+@media (max-width:560px){.two{grid-template-columns:1fr}}
+
+.stagecv.wide{aspect-ratio:1.9/1}.stagecv.tall{aspect-ratio:1.55/1}
+@media (max-width:1060px){.stagecv.wide{aspect-ratio:1.5/1}.stagecv.tall{aspect-ratio:1.3/1}}
+@media (max-width:560px){.stagecv.wide,.stagecv.tall{aspect-ratio:.68/1}}
+[hidden]{display:none!important}
+.chips .btn{white-space:normal;text-align:left;max-width:100%}
+.struct{display:flex;flex-wrap:wrap;gap:6px 28px;align-items:center;justify-content:center;padding:0 14px}
+.struct .sch{flex:0 1 300px;min-width:240px}
+.struct .expl{flex:1 1 280px;max-width:380px;font-size:14px;line-height:1.5;color:var(--ink)}
+.struct .expl p{margin:0 0 6px}.struct .expl .lg{color:var(--muted);font-size:13px;margin-top:10px}
+.struct .expl .lg i{display:inline-block;width:13px;height:13px;border:1.2px dashed var(--muted);background:var(--panel);vertical-align:-2px;margin-right:7px}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div>
+      <h1>Senzorul de culoare: de la lumină la codul RGB</h1>
+      <p class="lede">Prelegerea 14, secțiunile 14.2, 14.4 și 14.7: o fotodiodă din siliciu nu deosebește culorile. Pentru a măsura o culoare se folosesc trei fotodiode, fiecare sub un filtru care lasă să treacă numai roșul, verdele sau albastrul. Fotocurenții lor sunt transformați în tensiuni, iar un convertor analog–numeric ideal dă cele trei coduri din care se reconstituie culoarea.</p>
+    </div>
+    <p class="params">η = 0.8, R<sub>λ</sub> = η·λ[µm]/1.24; V<sub>ref</sub> = 1 V; filtre și LED-uri cu valori orientative</p>
+  </header>
+  <main class="grid">
+    <section class="pane" aria-label="Lanțul de măsurare, răspunsul spectral și conversia">
+      <div class="bar">
+        <h2>De la sursă la cod: răspunsul spectral al celor trei canale și conversia analog–numerică</h2>
+        <div class="anim"><div class="seg" role="group" aria-label="Sursa de lumină" id="segSrc"></div></div>
+      </div>
+      <svg class="sch" id="sch" viewBox="0 0 670 168" style="width:min(100%,680px)" role="img" aria-label="Schema bloc: sursa de lumină, trei fotodiode cu filtre de culoare, trei convertoare analog–numerice și culoarea reconstituită"></svg>
+      <div class="cv stagecv wide"><canvas id="cv" role="img" aria-label="În stânga, răspunsul spectral al celor trei canale și spectrul sursei; în dreapta, tensiunile de la intrarea convertorului și nivelurile cuantizate"></canvas></div>
+    </section>
+    <aside class="pane side" aria-label="Comenzi și rezultate">
+      <div class="status" id="status" data-st="fw"><i></i><span id="statusTxt"></span></div>
+      <div class="keys" id="keys"></div>
+      <div id="srcMono"></div><div id="srcLed"></div>
+      <div><h3>Scenarii</h3><div class="chips" id="chips"></div></div>
+      <div><h3>Mărimi și relații</h3><div class="calc" id="calc"></div><p class="note" id="note"></p></div>
+      <div><h3>Conversia</h3><div id="srcAux"></div><div class="seg" role="group" aria-label="Balansul de alb" id="segWb" style="margin-top:8px"></div></div>
+    </aside>
+  </main>
+  <footer class="foot">
+    <p>Taste: <kbd>←</kbd> <kbd>→</kbd> modifică lungimea de undă sau puterea LED-ului roșu, <kbd>↑</kbd> <kbd>↓</kbd> modifică numărul de biți.</p>
+    <p>Model simplificat: curbele filtrelor și spectrele LED-urilor sunt orientative, convertorul este ideal, fără zgomot, iar culorile afișate pe ecran sunt aproximative. Balansul de alb amplifică fiecare canal, înaintea conversiei, astfel încât LED-ul RGB cu puteri egale să dea coduri egale.</p>
+    <p><a href="../" style="color:inherit">Dispozitive electronice: toate materialele interactive</a></p>
+  </footer>
+</div>
+<script>
+(function () {
+'use strict';
+/* ---------- utilitare comune ---------- */
+const $ = s => document.querySelector(s);
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function fmt(v, d = 2) { if (!isFinite(v)) return '–'; return (Math.abs(v) < 0.5 * Math.pow(10, -d) ? 0 : v).toFixed(d).replace('-', '−'); }
+const sig3 = v => { const a = Math.abs(v); return fmt(v, a >= 100 ? 0 : a >= 10 ? 1 : 2); };
+function eng(v, unit) {                                   // 0.0000832 A -> "83.2 µA"
+  const a = Math.abs(v); if (!isFinite(v)) return '–'; if (a < 1e-21) return '0 ' + unit;
+  for (const [m, p] of [[1e9, 'G'], [1e6, 'M'], [1e3, 'k'], [1, ''], [1e-3, 'm'], [1e-6, 'µ'], [1e-9, 'n'], [1e-12, 'p'], [1e-15, 'f'], [1e-18, 'a']])
+    if (a >= m * 0.9995) return sig3(v / m) + ' ' + p + unit;
+  return sig3(v / 1e-18) + ' a' + unit;
+}
+function sci(x, d = 2) { if (!(x > 0)) return '0'; const e = Math.floor(Math.log10(x)), m = x / Math.pow(10, e); return (m >= 9.995 ? '10' : fmt(m, d)) + '·10^{' + String(e).replace('-', '−') + '}'; }
+const Hm = s => s.replace(/_\{([^}]*)\}/g, '<sub>$1</sub>').replace(/\^\{([^}]*)\}/g, '<sup>$1</sup>');
+const SER = [1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 8];
+const serVal = (i, e0) => SER[((i % 10) + 10) % 10] * Math.pow(10, e0 + Math.floor(i / 10));   // serie de valori pe decade
+
+/* ---------- comenzi: cursor cu butoane ±, grupuri de butoane ---------- */
+const UI = {};
+function addSlider(host, id, o) {      // o: name, hint, min, max, step, ticks [[v,label]], small, show(v) -> [text, unit], get(), set(v)
+  const el = document.createElement('div'); el.className = 'src'; el.id = 'src_' + id;
+  el.innerHTML = `<div class="src-head"><label class="src-name" for="s_${id}"><b>${Hm(o.name)}</b><span>${Hm(o.hint || '')}</span></label>` +
+    `<span class="src-ctl"><button class="btn step" data-d="-1" aria-label="Scade">−</button><output class="src-val${o.small ? ' sm' : ''}"></output>` +
+    `<button class="btn step" data-d="1" aria-label="Crește">+</button></span></div>` +
+    `<div class="slider"><input type="range" id="s_${id}" min="${o.min}" max="${o.max}" step="${o.step}"><div class="ticks"></div></div>`;
+  $(host).appendChild(el);
+  const pos = v => `calc(11px + (100% - 22px) * ${((v - o.min) / (o.max - o.min)).toFixed(4)})`;
+  const tk = o.ticks || [];
+  el.querySelector('.ticks').innerHTML = tk.map(([v, l], i) => i === tk.length - 1 ? `<span style="right:0;transform:none">${l}</span>` : i === 0 && String(l).replace(/<[^>]+>/g, '').length > 4 ? `<span style="left:0;transform:none">${l}</span>` : `<span style="left:${pos(v)}">${l}</span>`).join('');
+  const inp = el.querySelector('input'), out = el.querySelector('output');
+  const dec = (String(o.step).split('.')[1] || '').length;
+  inp.addEventListener('input', () => { o.set(+inp.value); update(); });
+  el.querySelectorAll('.step').forEach(b => b.addEventListener('click', () => { o.set(clamp(+(o.get() + o.step * b.dataset.d).toFixed(dec + 2), o.min, o.max)); update(); }));
+  UI[id] = { el, sync() { inp.value = o.get(); const s = o.show(o.get()); out.innerHTML = `${s[0]}<small>${s[1] || ''}</small>`; } };
+}
+function addSeg(host, items, get, set) {    // items: [[cheie, etichetă]]
+  const h = $(host); h.innerHTML = items.map(([k, l]) => `<button class="btn" data-k="${k}">${Hm(l)}</button>`).join('');
+  h.querySelectorAll('.btn').forEach(b => b.addEventListener('click', () => { set(b.dataset.k); update(); }));
+  UI['seg_' + host] = { sync() { h.querySelectorAll('.btn').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.k === String(get())))); } };
+}
+function addChips(host, items) {            // items: [[etichetă, funcție]]
+  const h = $(host); h.innerHTML = items.map((s, i) => `<button class="btn" data-i="${i}">${Hm(s[0])}</button>`).join('');
+  h.querySelectorAll('.btn').forEach(b => b.addEventListener('click', () => { items[+b.dataset.i][1](); update(); }));
+}
+function addToggle(sel, get, set) { const b = $(sel); b.addEventListener('click', () => { set(!get()); update(); }); UI['tg_' + sel] = { sync() { b.setAttribute('aria-pressed', String(!!get())); } }; }
+const syncUI = () => { for (const k in UI) UI[k].sync(); };
+function setStatus(st, html) { $('#status').dataset.st = st; $('#statusTxt').innerHTML = html; const k = $('#keys'); if (k) k.dataset.st = st; }
+const calcRow = (t, f) => `<div class="g"><b>${Hm(t)}</b><span class="f">${Hm(f)}</span></div>`;
+
+/* ---------- desen pe canvas ---------- */
+const FONT = '"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif';
+function canvasCtx(cv) {
+  const dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
+  if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+  const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H); return { c, W, H };
+}
+function rich(c, str, x, y, o) {            // text cu indici: 'V_{CE}', 'cm^{−3}'
+  o = o || {}; const sz = o.size || 12.5, wt = o.weight || 400;
+  const parts = []; str.replace(/([^_^]+)|_\{([^}]*)\}|\^\{([^}]*)\}|([_^])/g, (m, a, b, d, e) => { parts.push(a !== undefined ? [a, 0] : b !== undefined ? [b, 1] : d !== undefined ? [d, 2] : [e, 0]); return ''; });
+  const fN = `${wt} ${sz}px ${FONT}`, fS = `${wt} ${(sz * 0.74).toFixed(1)}px ${FONT}`; let w = 0; const ws = [];
+  for (const p of parts) { c.font = p[1] ? fS : fN; const m = c.measureText(p[0]).width; ws.push(m); w += m; }
+  let cx = o.align === 'center' ? x - w / 2 : o.align === 'right' ? x - w : x;
+  c.save(); c.textAlign = 'left'; c.textBaseline = o.base || 'alphabetic';
+  if (o.bg) { c.globalAlpha = 0.85; c.fillStyle = o.bg; c.fillRect(cx - 3, y - sz * 0.95, w + 6, sz * 1.35); c.globalAlpha = 1; }
+  c.fillStyle = o.color || css('--ink');
+  parts.forEach((p, i) => { c.font = p[1] ? fS : fN; c.fillText(p[0], cx, y + (p[1] === 1 ? sz * 0.26 : p[1] === 2 ? -sz * 0.42 : 0)); cx += ws[i]; });
+  c.restore(); return w;
+}
+function niceStep(range, n) { const raw = range / n, mag = Math.pow(10, Math.floor(Math.log10(raw))), r = raw / mag; return (r < 1.5 ? 1 : r < 3.5 ? 2 : r < 7.5 ? 5 : 10) * mag; }
+function niceMax(v) { const e = Math.pow(10, Math.floor(Math.log10(v))), m = v / e; for (const k of [1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10]) if (m <= k * 1.0001) return k * e; return 10 * e; }
+class Axes {                                 // un grafic într-un dreptunghi al canvasului
+  constructor(c, x, y, w, h, xr, yr, o) { Object.assign(this, { c, x, y, w, h, xr, yr }, o || {}); }
+  X(v) { const [a, b] = this.xr; return this.x + (this.xlog ? Math.log(v / a) / Math.log(b / a) : (v - a) / (b - a)) * this.w; }
+  Y(v) { const [a, b] = this.yr; return this.y + this.h - (this.ylog ? Math.log(v / a) / Math.log(b / a) : (v - a) / (b - a)) * this.h; }
+  xInv(px) { const [a, b] = this.xr, f = (px - this.x) / this.w; return this.xlog ? a * Math.pow(b / a, f) : a + f * (b - a); }
+  yInv(py) { const [a, b] = this.yr, f = (this.y + this.h - py) / this.h; return this.ylog ? a * Math.pow(b / a, f) : a + f * (b - a); }
+  bg() { this.c.fillStyle = css('--plot-bg'); this.c.fillRect(this.x, this.y, this.w, this.h); return this; }
+  band(x0, x1, col, y0, y1) { const c = this.c, a = clamp(this.X(x0), this.x, this.x + this.w), b = clamp(this.X(x1), this.x, this.x + this.w);
+    const t = y1 === undefined ? this.y : clamp(this.Y(y1), this.y, this.y + this.h), u = y0 === undefined ? this.y + this.h : clamp(this.Y(y0), this.y, this.y + this.h);
+    c.fillStyle = col; c.fillRect(a, t, b - a, u - t); return this; }
+  ticks(xt, yt, o) {                         // xt, yt: liste de valori sau [valoare, etichetă]
+    o = o || {}; const c = this.c; c.save(); c.lineWidth = 1; c.font = `400 11.5px ${FONT}`;
+    for (const t of xt || []) { const v = Array.isArray(t) ? t[0] : t, l = Array.isArray(t) ? t[1] : (o.xf ? o.xf(v) : String(+v.toPrecision(4))), px = Math.round(this.X(v)) + 0.5;
+      c.strokeStyle = css('--grid'); c.beginPath(); c.moveTo(px, this.y); c.lineTo(px, this.y + this.h); c.stroke();
+      c.fillStyle = css('--muted'); c.textAlign = 'center'; c.textBaseline = 'top'; c.fillText(l, px, this.y + this.h + 5); }
+    for (const t of yt || []) { const v = Array.isArray(t) ? t[0] : t, l = Array.isArray(t) ? t[1] : (o.yf ? o.yf(v) : String(+v.toPrecision(4))), py = Math.round(this.Y(v)) + 0.5;
+      c.strokeStyle = css('--grid'); c.beginPath(); c.moveTo(this.x, py); c.lineTo(this.x + this.w, py); c.stroke();
+      c.fillStyle = css('--muted'); c.textAlign = 'right'; c.textBaseline = 'middle'; c.fillText(l, this.x - 6, py); }
+    c.strokeStyle = css('--axis'); c.beginPath(); c.moveTo(this.x + 0.5, this.y); c.lineTo(this.x + 0.5, this.y + this.h + 0.5); c.lineTo(this.x + this.w, this.y + this.h + 0.5); c.stroke(); c.restore();
+    if (o.xlabel) rich(c, o.xlabel, this.x + this.w, this.y + this.h + 32, { align: 'right', weight: 500, color: css('--ink-2') });
+    if (o.ylabel) rich(c, o.ylabel, this.x + 2, this.y - 7, { weight: 500, color: css('--ink-2') });
+    if (o.title) rich(c, o.title, this.x + this.w, this.y - 7, { align: 'right', weight: 600, size: 13 });
+    return this; }
+  autoTicks(nx, ny, o) { const st = (r, n) => { const s = niceStep(r[1] - r[0], n), out = []; for (let v = Math.ceil(r[0] / s - 1e-9) * s; v <= r[1] + 1e-9; v += s) out.push(+v.toPrecision(10)); return out; };
+    return this.ticks(nx ? st(this.xr, nx) : [], ny ? st(this.yr, ny) : [], o); }
+  path(pts, col, lw, dash, fill) { const c = this.c; c.save(); c.beginPath(); c.rect(this.x, this.y - 1, this.w + 1, this.h + 2); c.clip(); c.beginPath();
+    pts.forEach((p, i) => { const px = this.X(p[0]), py = this.Y(p[1]); i ? c.lineTo(px, py) : c.moveTo(px, py); });
+    if (fill) { c.fillStyle = fill; c.fill(); } if (col) { c.strokeStyle = col; c.lineWidth = lw || 2; c.lineJoin = 'round'; c.setLineDash(dash || []); c.stroke(); } c.restore(); return this; }
+  fn(f, col, lw, dash, n) { const pts = [], [a, b] = this.xr; n = n || 240; for (let i = 0; i <= n; i++) { const v = this.xlog ? a * Math.pow(b / a, i / n) : a + (b - a) * i / n; pts.push([v, f(v)]); } return this.path(pts, col, lw, dash); }
+  seg(x1, y1, x2, y2, col, lw, dash) { return this.path([[x1, y1], [x2, y2]], col, lw || 1.2, dash); }
+  dot(x, y, col, r, ring) { const c = this.c; c.beginPath(); c.arc(this.X(x), this.Y(y), r || 5, 0, 7); c.fillStyle = col; c.fill(); if (ring !== false) { c.lineWidth = 2; c.strokeStyle = css('--plot-bg'); c.stroke(); } return this; }
+  label(str, x, y, o) { o = o || {}; rich(this.c, str, this.X(x) + (o.dx || 0), this.Y(y) + (o.dy || 0), Object.assign({ bg: css('--plot-bg') }, o)); return this; }
+}
+function layout2(W, H, o) {                  // două grafice alăturate (sau suprapuse pe ecran îngust)
+  o = o || {}; const mL = 50, mR = 14, mT = 24, mB = 40, gap = 58, narrow = W < 560;
+  if (narrow) { const h = (H - 2 * mT - 2 * mB) / 2; return [{ x: mL, y: mT, w: W - mL - mR, h }, { x: mL, y: mT + h + mB + mT, w: W - mL - mR, h }]; }
+  const f = o.f || 0.5, w = W - mL - mR - gap; return [{ x: mL, y: mT, w: w * f, h: H - mT - mB }, { x: mL + w * f + gap, y: mT, w: w * (1 - f), h: H - mT - mB }];
+}
+function onResize(cv, fnc) { new ResizeObserver(fnc).observe(cv); if (window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListener('change', fnc); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fnc); }
+
+/* ---------- elemente de schemă (SVG, în clasa .sch) ---------- */
+const sv = {
+  w: pts => `<path class="w" d="M ${pts.map(p => p.join(',')).join(' L ')}"/>`,
+  dot: (x, y) => `<circle class="f" cx="${x}" cy="${y}" r="3"/>`,
+  term: (x, y) => `<circle class="w" cx="${x}" cy="${y}" r="3.5" style="fill:var(--panel)"/>`,
+  t: (x, y, s, a, cls) => `<text x="${x}" y="${y}" text-anchor="${a || 'start'}"${cls ? ` class="${cls}"` : ''}>${s.replace(/_\{([^}]*)\}/g, '<tspan font-size="10" dy="3">$1</tspan><tspan dy="-3">​</tspan>')}</text>`,
+  rv: (x, y, lab, left) => `<path class="w" d="M ${x},${y - 22} l 0,4 l -7,3 l 14,6 l -14,6 l 14,6 l -14,6 l 14,6 l -7,3 l 0,4"/>` + (lab ? sv.t(x + (left ? -12 : 12), y + 4, lab, left ? 'end' : 'start') : ''),
+  rh: (x, y, lab) => `<path class="w" d="M ${x - 22},${y} l 4,0 l 3,-7 l 6,14 l 6,-14 l 6,14 l 6,-14 l 6,14 l 3,-7 l 4,0"/>` + (lab ? sv.t(x, y - 12, lab, 'middle') : ''),
+  gnd: (x, y) => `<path class="w" d="M ${x},${y} l 0,8 M ${x - 10},${y + 8} l 20,0 M ${x - 6},${y + 12} l 12,0 M ${x - 2},${y + 16} l 4,0"/>`,
+  npn: (x, y) => `<path class="w" d="M ${x - 20},${y} L ${x},${y} M ${x},${y - 13} L ${x},${y + 13} M ${x},${y - 6} L ${x + 16},${y - 18} M ${x},${y + 6} L ${x + 16},${y + 18}"/><path class="f" d="M ${x + 16},${y + 18} l -9.5,-2.5 l 4.5,-6 Z"/>`,
+  vdc: (x, y, lab, left, flip) => `<path class="w" d="M ${x},${y - 20} L ${x},${y - 4} M ${x - (flip ? 5 : 10)},${y - 4} l ${flip ? 10 : 20},0 M ${x - (flip ? 10 : 5)},${y + 4} l ${flip ? 20 : 10},0 M ${x},${y + 4} L ${x},${y + 20}"/>` + (lab ? sv.t(x + (left ? -15 : 15), y + 4, lab, left ? 'end' : 'start') : ''),
+  vac: (x, y, lab, left) => `<circle class="w" cx="${x}" cy="${y}" r="13"/><path class="w" d="M ${x - 8},${y} q 4,-8 8,0 q 4,8 8,0 M ${x},${y - 20} l 0,7 M ${x},${y + 13} l 0,7"/>` + (lab ? sv.t(x + (left ? -18 : 18), y + 4, lab, left ? 'end' : 'start') : ''),
+};
+
+/* ---------- model ---------- */
+const ETA = 0.8, VREF = 1, CH = ['R', 'G', 'B'], NAME = ['roșu', 'verde', 'albastru'];
+const LED = [[630, 10], [525, 15], [465, 11]];                                  // lungimea de undă de vârf și abaterea standard, nm
+const sig = x => 1 / (1 + Math.exp(-x)), gau = (x, c, s) => Math.exp(-0.5 * ((x - c) / s) ** 2);
+const T = [l => 0.9 * sig((l - 585) / 12) * sig((690 - l) / 10), l => 0.85 * gau(l, 535, 33), l => 0.8 * gau(l, 455, 30)];   // transmisia filtrelor
+const RSI = l => ETA * l / 1240;                                                // responsivitatea siliciului, A/W
+const resp = (k, l) => T[k](l) * RSI(l);
+const M = CH.map((_, k) => LED.map(([c, s]) => { let a = 0; for (let l = 350; l <= 800; l += 1) a += gau(l, c, s) / (s * Math.sqrt(2 * Math.PI)) * resp(k, l); return a; }));   // A/W: canalul k, LED-ul j
+const WHITE = CH.map((_, k) => M[k][0] + M[k][1] + M[k][2]), GWB = WHITE.map(w => Math.max(...WHITE) / w);
+const S = { src: 'led', lam: 580, pm: 10, p: [8, 4, 1], n: 8, rli: 13, wb: 0 };
+const RL = () => serVal(S.rli, 4);                                              // Ω
+function model() {
+  const I = S.src === 'mono' ? CH.map((_, k) => S.pm * resp(k, S.lam)) : CH.map((_, k) => M[k][0] * S.p[0] + M[k][1] * S.p[1] + M[k][2] * S.p[2]);   // µA
+  const g = S.wb ? GWB : [1, 1, 1], v = I.map((i, k) => g[k] * i * 1e-6 * RL()), full = 2 ** S.n - 1, lsb = VREF / 2 ** S.n;
+  const D = v.map(x => Math.min(full, Math.floor(x / lsb + 1e-9))), sat = v.map(x => x >= VREF);
+  return { I, g, v, D, sat, full, lsb, tot: S.src === 'mono' ? S.pm : S.p[0] + S.p[1] + S.p[2] };
+}
+function wl2rgb(w) {                                                            // culoarea aproximativă a unei radiații monocromatice
+  let r = 0, g = 0, b = 0;
+  if (w < 440) { r = (440 - w) / 60; b = 1; } else if (w < 490) { g = (w - 440) / 50; b = 1; } else if (w < 510) { g = 1; b = (510 - w) / 20; } else if (w < 580) { r = (w - 510) / 70; g = 1; } else if (w < 645) { r = 1; g = (645 - w) / 65; } else r = 1;
+  const f = w < 420 ? 0.3 + 0.7 * (w - 380) / 40 : w > 700 ? Math.max(0, 0.3 + 0.7 * (780 - w) / 80) : 1;
+  return [r * f, g * f, b * f].map(x => clamp(x, 0, 1));
+}
+const cssc = a => 'rgb(' + a.map(x => Math.round(255 * Math.pow(clamp(x, 0, 1), 1 / 2.2))).join(',') + ')';
+const srcColor = () => S.src === 'mono' ? cssc(wl2rgb(S.lam).map(x => x * x * S.pm / 20)) : cssc(S.p.map(x => x / 10));
+const bin = (d, n) => d.toString(2).padStart(n, '0').replace(/(?=(?:.{4})+$)(?!^)/g, ' ');
+const uA = i => eng(i * 1e-6, 'A'), colv = () => [css('--id'), css('--fw'), css('--vo')];
+
+/* ---------- comenzi ---------- */
+function buildControls() {
+  addSeg('#segSrc', [['led', 'LED RGB'], ['mono', 'Monocromatică']], () => S.src, v => S.src = v);
+  addSeg('#segWb', [['0', 'coduri brute'], ['1', 'cu balans de alb']], () => S.wb, v => S.wb = +v);
+  addSlider('#srcMono', 'lam', { name: 'λ', hint: 'lungimea de undă a luminii', min: 400, max: 700, step: 5, ticks: [[400, '400'], [465, '465'], [530, '530'], [580, '580'], [630, '630'], [700, '700 nm']], show: v => [String(v), 'nm'], get: () => S.lam, set: v => S.lam = v });
+  addSlider('#srcMono', 'pm', { name: 'P_{opt}', hint: 'puterea optică pe fiecare fotodiodă', min: 0, max: 20, step: 0.5, small: true, ticks: [[0, '0'], [5, '5'], [10, '10'], [15, '15'], [20, '20 µW']], show: v => [fmt(v, 1), 'µW'], get: () => S.pm, set: v => S.pm = v });
+  ['roșu, 630 nm', 'verde, 525 nm', 'albastru, 465 nm'].forEach((h, j) => addSlider('#srcLed', 'p' + j, { name: 'P_{' + CH[j] + '}', hint: 'puterea optică a LED-ului ' + h, min: 0, max: 10, step: 0.25, small: j > 0, ticks: [[0, '0'], [2.5, '2.5'], [5, '5'], [7.5, '7.5'], [10, '10 µW']], show: () => [fmt(S.p[j], 2), 'µW'], get: () => S.p[j], set: v => S.p[j] = v }));
+  addSlider('#srcAux', 'n', { name: 'N', hint: 'numărul de biți ai convertorului, pe fiecare canal', min: 1, max: 8, step: 1, small: true, ticks: [[1, '1'], [2, '2'], [3, '3'], [4, '4'], [5, '5'], [6, '6'], [7, '7'], [8, '8 biți']], show: v => [String(v), v === 1 ? 'bit' : 'biți'], get: () => S.n, set: v => S.n = v });
+  addSlider('#srcAux', 'rl', { name: 'R_{L}', hint: 'rezistorul care transformă fotocurentul în tensiune', min: 0, max: 20, step: 1, small: true, ticks: [[0, '10 kΩ'], [10, '100k'], [13, '200k'], [20, '1 MΩ']], show: () => eng(RL(), 'Ω').split(' '), get: () => S.rli, set: v => S.rli = v });
+  addChips('#chips', [
+    ['Alb: cele trei LED-uri la puteri egale', () => Object.assign(S, { src: 'led', p: [6, 6, 6] })],
+    ['Galben monocromatic, 580 nm', () => Object.assign(S, { src: 'mono', lam: 580, pm: 10 })],
+    ['Aceleași coduri R și G, din roșu și verde', () => { const i = [10 * resp(0, 580), 10 * resp(1, 580)], det = M[0][0] * M[1][1] - M[0][1] * M[1][0]; Object.assign(S, { src: 'led', p: [(i[0] * M[1][1] - i[1] * M[0][1]) / det, (i[1] * M[0][0] - i[0] * M[1][0]) / det, 0] }); }],
+    ['3 biți pe canal', () => { S.n = 3; }], ['8 biți pe canal', () => { S.n = 8; }], ['Prea multă lumină: R_{L} = 1 MΩ', () => { S.rli = 20; }], ['R_{L} = 200 kΩ', () => { S.rli = 13; }]]);
+}
+
+/* ---------- schema bloc ---------- */
+function drawSch() {
+  const r = model(), Y = [34, 84, 134], col = ['var(--id)', 'var(--fw)', 'var(--vo)'], tint = ['var(--rv-tint)', 'var(--fw-tint)', 'var(--st-tint)'];
+  let s = `<circle cx="46" cy="84" r="22" style="fill:${srcColor()};stroke:var(--wire);stroke-width:1.6"/>` + sv.t(46, 126, 'sursa', 'middle');
+  Y.forEach((y, k) => {
+    s += `<path class="w" style="stroke:var(--muted);stroke-width:1.2" d="M ${72},${84 + (y - 84) * 0.25} L 106,${y} M 106,${y} l -8,${-1 - (y - 84) * 0.06} M 106,${y} l -6,${5 - (y - 84) * 0.06}"/>`;
+    s += `<g data-st="bl"><rect x="112" y="${y - 15}" width="78" height="30" rx="5" style="fill:${tint[k]};stroke:${col[k]};stroke-width:1.6"/></g>` + sv.t(151, y + 5, 'filtru ' + CH[k], 'middle');
+    s += `<path class="w" d="M 190,${y} L 204,${y} M 204,${y - 8} L 204,${y + 8} L 218,${y} Z M 218,${y - 8} L 218,${y + 8} M 218,${y} L 356,${y} M 349,${y - 4} l 7,4 l -7,4"/>` + sv.t(286, y - 8, 'v_{' + CH[k] + '} = ' + fmt(r.v[k], 3) + ' V', 'middle');
+    s += `<rect class="w" x="358" y="${y - 15}" width="52" height="30" rx="5"/>` + sv.t(384, y + 5, 'ADC', 'middle') + `<path class="w" d="M 410,${y} L 430,${y} M 423,${y - 4} l 7,4 l -7,4"/>`;
+    s += sv.t(438, y - 3, bin(r.D[k], S.n)) + sv.t(438, y + 14, '= ' + r.D[k] + (r.sat[k] ? ' (saturat)' : ''));
+  });
+  s += `<rect x="578" y="40" width="72" height="88" rx="6" style="fill:${cssc(r.D.map(d => d / r.full))};stroke:var(--wire);stroke-width:1.6"/>` + sv.t(614, 28, 'culoarea', 'middle') + sv.t(614, 148, 'reconstituită', 'middle');
+  $('#sch').innerHTML = s;
+}
+
+/* ---------- grafice ---------- */
+const cv = $('#cv');
+function draw() {
+  const { c, W, H } = canvasCtx(cv), [p1, p2] = layout2(W, H, { f: 0.56 }), r = model(), col = colv();
+  // răspunsul spectral al canalelor și spectrul sursei
+  const A = new Axes(c, p1.x, p1.y, p1.w, p1.h, [380, 720], [0, 0.5]).bg();
+  A.ticks([400, 450, 500, 550, 600, 650, 700], [0, 0.1, 0.2, 0.3, 0.4, 0.5], { xlabel: 'λ [nm]', ylabel: 'răspunsul canalelor [A/W]' });
+  for (let l = 380; l < 720; l += 2) { c.fillStyle = cssc(wl2rgb(l + 1)); c.fillRect(A.X(l), A.Y(0) - 7, A.X(l + 2) - A.X(l) + 0.6, 7); }
+  A.fn(RSI, css('--muted'), 1.2, [4, 4], 100);
+  const spec = l => S.src === 'mono' ? 0 : (S.p[0] * gau(l, ...LED[0]) + S.p[1] * gau(l, ...LED[1]) * LED[0][1] / LED[1][1] + S.p[2] * gau(l, ...LED[2]) * LED[0][1] / LED[2][1]) / 10 * 0.46;
+  if (S.src === 'mono') { if (S.pm > 0) { A.seg(S.lam, 0, S.lam, 0.46 * S.pm / 20 + 0.02, cssc(wl2rgb(S.lam)), 4); CH.forEach((_, k) => A.dot(S.lam, resp(k, S.lam), col[k], 4.5)); } }
+  else { c.save(); c.globalAlpha = 0.28; for (let l = 380; l < 720; l += 2) { const y = spec(l + 1); if (y > 0.002) { c.fillStyle = cssc(wl2rgb(l + 1)); c.fillRect(A.X(l), A.Y(y), A.X(l + 2) - A.X(l) + 0.6, A.Y(0) - 7 - A.Y(y)); } } c.restore(); A.fn(spec, css('--ink-2'), 1.2, null, 340); }
+  CH.forEach((_, k) => A.fn(l => resp(k, l), col[k], 2.4, null, 340));
+  A.label('R', 640, resp(0, 640), { dx: 0, dy: -8, size: 12, weight: 700, color: col[0] }).label('G', 535, resp(1, 535), { dx: -4, dy: -8, size: 12, weight: 700, color: col[1] }).label('B', 455, resp(2, 455), { dx: -4, dy: -8, size: 12, weight: 700, color: col[2] });
+  A.label('siliciu, fără filtru', 720, RSI(720), { dx: -8, dy: 16, size: 11, color: css('--muted'), align: 'right' }).label(S.src === 'mono' ? '' : 'spectrul sursei (scară proprie)', 380, 0.5, { dx: 8, dy: 16, size: 11, color: css('--ink-2') });
+  // tensiunile la intrarea convertorului și nivelurile cuantizate
+  const B = new Axes(c, p2.x, p2.y, p2.w, p2.h, [0, 3], [0, 1.15]).bg();
+  B.ticks([[0.5, 'R'], [1.5, 'G'], [2.5, 'B']], [0, 0.25, 0.5, 0.75, 1], { ylabel: 'v [V]', title: 'tensiunea și nivelul cuantizat' });
+  if (S.n <= 4) for (let q = 1; q < 2 ** S.n; q++) B.seg(0, q * r.lsb, 3, q * r.lsb, css('--grid'), 1);
+  B.seg(0, VREF, 3, VREF, css('--id'), 1.2, [5, 4]).label('V_{ref}', 3, VREF, { dx: -6, dy: -6, size: 11, color: css('--id'), align: 'right' });
+  CH.forEach((_, k) => {
+    const q = r.D[k] * r.lsb, x0 = B.X(k + 0.22), x1 = B.X(k + 0.78);
+    c.save(); c.globalAlpha = 0.75; c.fillStyle = col[k]; c.fillRect(x0, B.Y(q), x1 - x0, B.Y(0) - B.Y(q)); c.restore();
+    B.seg(k + 0.12, Math.min(r.v[k], 1.15), k + 0.88, Math.min(r.v[k], 1.15), css('--ink'), 2);
+    B.label(String(r.D[k]), k + 0.5, Math.min(Math.max(q, r.v[k]), 1.02), { dx: 0, dy: -8, size: 12.5, weight: 700, align: 'center', color: css('--ink') });
+  });
+  B.label('linia: tensiunea; bara: nivelul cuantizat', 0, 1.15, { dx: 8, dy: 16, size: 10.5, color: css('--muted') });
+}
+
+/* ---------- sincronizare ---------- */
+const key = (n, v, u) => `<div class="num"><span class="k">${Hm(n)}</span><span class="v">${v}</span><span class="u">${u}</span></div>`;
+function update() {
+  syncUI(); drawSch(); const r = model(), mono = S.src === 'mono', sat = CH.filter((_, k) => r.sat[k]);
+  $('#srcMono').hidden = !mono; $('#srcLed').hidden = mono;
+  if (r.tot === 0) setStatus('eq', 'Întuneric: toate codurile sunt zero<small>fără lumină nu există fotocurent</small>');
+  else if (sat.length) setStatus('wa', (sat.length === 1 ? 'Canalul ' + sat[0] + ' este saturat' : 'Canalele ' + sat.join(', ') + ' sunt saturate') + '<small>tensiunea depășește V<sub>ref</sub>, codul rămâne la ' + r.full + ' și culoarea reconstituită se denaturează</small>');
+  else if (Math.max(...r.D) <= r.full * 0.06) setStatus('bl', 'Semnal slab față de domeniul convertorului<small>se folosesc doar câteva trepte de cuantizare; măriți R<sub>L</sub> sau puterea optică</small>');
+  else setStatus('fw', 'Conversie fără saturație' + (S.wb ? '<small>cu balans de alb: LED-ul RGB cu puteri egale dă coduri egale</small>' : '<small>coduri brute: la aceeași putere optică, canalul roșu dă codul cel mai mare</small>'));
+  $('#keys').innerHTML = CH.map((n, k) => key(n, r.D[k], '/ ' + r.full)).join('');
+  const three = f => CH.map((n, k) => n + ': ' + f(k)).join('; ');
+  $('#calc').innerHTML =
+    calcRow('Responsivitatea siliciului', mono ? `R_{λ} = η·λ[µm]/1.24 = ${fmt(RSI(S.lam), 3)} A/W la ${S.lam} nm; fotonul are energia 1.24/λ[µm] = ${fmt(1240 / S.lam, 2)} eV` : `R_{λ} = η·λ[µm]/1.24: ${fmt(RSI(630), 3)} A/W la 630 nm, ${fmt(RSI(525), 3)} A/W la 525 nm, ${fmt(RSI(465), 3)} A/W la 465 nm`) +
+    calcRow('Fotocurenții', (mono ? `I_{ph} = P_{opt}·T(λ)·R_{λ}, cu T(λ) transmisia filtrului: ${three(k => fmt(T[k](S.lam), 2))}. ` : 'fiecare canal însumează contribuțiile celor trei LED-uri, ponderate cu răspunsul său spectral. ') + three(k => uA(r.I[k]))) +
+    calcRow('Tensiunile la intrarea convertorului', `v = ${S.wb ? 'G·' : ''}R_{L}·I_{ph}, cu R_{L} = ${eng(RL(), 'Ω')}${S.wb ? ' și amplificările G = ' + GWB.map(g => fmt(g, 2)).join(', ') : ''}. ${three(k => fmt(r.v[k], 3) + ' V')}`) +
+    calcRow('Convertorul ideal pe ' + S.n + (S.n === 1 ? ' bit' : ' biți'), `V_{LSB} = V_{ref}/2^N = ${fmt(r.lsb * 1e3, r.lsb < 0.01 ? 2 : 1)} mV; codul este partea întreagă a raportului v/V_{LSB}, limitată la 2^N − 1 = ${r.full}`) +
+    calcRow('Codurile', three(k => bin(r.D[k], S.n) + ' = ' + r.D[k]));
+  $('#note').innerHTML = (!mono && S.p[2] === 0 && Math.abs(r.D[0] - Math.floor(10 * resp(0, 580) * 1e-6 * RL() * r.g[0] / r.lsb + 1e-9)) <= 1 && S.p[0] > 0 && S.p[1] > 0 || mono && S.lam === 580)
+    ? 'Galbenul monocromatic de 580 nm și amestecul potrivit de roșu și verde dau aceleași coduri R și G, deși spectrele lor sunt complet diferite; codul B diferă puțin, fiindcă o parte din lumina LED-ului verde trece și prin filtrul albastru. Senzorul, ca și ochiul, măsoară trei numere, nu un spectru: de aceea un ecran poate reda galbenul fără să emită lumină galbenă.'
+    : 'Siliciul este mai sensibil spre roșu decât spre albastru, deci codurile brute nu sunt echilibrate; balansul de alb corectează acest lucru. Cu puțini biți, culoarea reconstituită se schimbă în trepte, iar la prea multă lumină un canal se saturează.';
+  draw();
+}
+buildControls(); update(); onResize(cv, draw);
+document.addEventListener('keydown', e => {
+  if (e.target && e.target.tagName === 'INPUT') return; const h = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0, v = e.key === 'ArrowUp' ? 1 : e.key === 'ArrowDown' ? -1 : 0; if (!h && !v) return;
+  if (h) { if (S.src === 'mono') S.lam = clamp(S.lam + 5 * h, 400, 700); else S.p[0] = clamp(S.p[0] + 0.25 * h, 0, 10); } else S.n = clamp(S.n + v, 1, 8);
+  update(); e.preventDefault();
+});
+})();
+</script>
+</body>
+</html>

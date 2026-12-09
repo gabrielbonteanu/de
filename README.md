@@ -21,6 +21,7 @@ Site: <https://gabrielbonteanu.github.io/de/>
 | 10 | Etajele elementare de amplificare cu TBJ | <https://gabrielbonteanu.github.io/de/p10-etaje-elementare/> |
 | 11 | Transportul purtătorilor: câmp electric și difuzie | <https://gabrielbonteanu.github.io/de/p11-transport-purtatori/> |
 | 14 | Fotodioda și celula solară | <https://gabrielbonteanu.github.io/de/p14-fotodioda-celula-solara/> |
+| 14 | Senzorul de culoare: de la lumină la codul RGB | <https://gabrielbonteanu.github.io/de/p14-senzor-rgb/> |
 
 ## Organizare
 
