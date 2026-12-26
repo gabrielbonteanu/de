@@ -479,7 +479,7 @@ function update() {
   }).join('');
   const over = rows.filter(r => r[2] > r[3]);
   const st = $('#status'); st.dataset.st = over.length ? 'rv' : 'fw';
-  $('#statusTxt').innerHTML = !over.length ? 'Diodele lucrează în limitele de catalog'
+  $('#statusTxt').innerHTML = !over.length ? 'Diodele funcționează în limitele de catalog'
     : over[0][0] === 'I_{O}' ? 'Curentul mediu redresat depășește I<sub>O</sub>'
     : over[0][0] === 'I_{FRM}' ? 'Impulsurile repetitive de curent depășesc I<sub>FRM</sub>'
     : 'Vârful de curent de la pornire depășește I<sub>FSM</sub>';
