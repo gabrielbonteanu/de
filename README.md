@@ -23,6 +23,7 @@ Site: <https://gabrielbonteanu.github.io/de/>
 | 14 | Fotodioda și celula solară | <https://gabrielbonteanu.github.io/de/p14-fotodioda-celula-solara/> |
 | 14 | Senzorul de culoare: de la lumină la codul RGB | <https://gabrielbonteanu.github.io/de/p14-senzor-rgb/> |
 | Seminar | Simulator de circuite pentru seminar | <https://gabrielbonteanu.github.io/de/seminar-simulator/> |
+| Laborator | Simulator de laborator: placa de prototipare și Analog Discovery 2 | <https://gabrielbonteanu.github.io/de/laborator-simulator/> |
 
 ## Organizare
 
@@ -35,4 +36,4 @@ Site: <https://gabrielbonteanu.github.io/de/>
 
 Adresele din tabel apar în carte, ca text și sub formă de coduri QR. De aceea, numele contului, numele depozitului (`de`) și numele folderelor nu trebuie schimbate: după o redenumire, GitHub Pages nu redirecționează vechile adrese.
 
-O aplicație nouă se adaugă într-un folder nou, cu numele `pNN-nume-scurt` (NN este numărul prelegerii), care conține un fișier `index.html`, apoi se trece în lista din pagina principală și în tabelul de mai sus. Simulatorul seminarului, prezentat în Anexa B a volumului de aplicații și probleme, nu ține de o prelegere anume și are folderul `seminar-simulator`. Conținutul unei aplicații existente poate fi actualizat oricând, cât timp folderul își păstrează numele.
+O aplicație nouă se adaugă într-un folder nou, cu numele `pNN-nume-scurt` (NN este numărul prelegerii), care conține un fișier `index.html`, apoi se trece în lista din pagina principală și în tabelul de mai sus. Simulatorul seminarului, prezentat în Anexa B a volumului de aplicații și probleme, nu ține de o prelegere anume și are folderul `seminar-simulator`. Simulatorul de laborator, prezentat în anexa îndrumarului de laborator, are folderul `laborator-simulator`; adresa lui urmată de `#L2` … `#L12` deschide direct montajul lucrării respective, iar aceste adrese sunt tipărite în carte sub formă de coduri QR. Conținutul unei aplicații existente poate fi actualizat oricând, cât timp folderul își păstrează numele.
